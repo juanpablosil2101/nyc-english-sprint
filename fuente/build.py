@@ -55,7 +55,7 @@ cut('<div class="cols">\n    <div class="glass pad stack" id="sesion">','</secti
         <button class="btn" id="hostBtn">Contarle a la IA cómo son</button>
       </div>
       <div class="glass pad stack">
-        <div><h2>Kit de conversación</h2><p class="lead" style="margin-top:8px">Tres salidas para no quedarte callado.</p></div>
+        <div><h2>Kit de conversación</h2><p class="lead" style="margin-top:8px">Tres salidas para no quedarte en silencio.</p></div>
         <div class="seg" id="kitSeg" role="group" aria-label="Tipo de frase"></div>
         <ul class="phr" id="kit" lang="en"></ul>
       </div>
@@ -200,3 +200,28 @@ host=host.replace(a,a+'\n<meta http-equiv="Content-Security-Policy" content="'+c
 host=host.replace('</script>\n</body>','if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});\n</script>\n</body>')
 host=host.replace('Guardando en este navegador. Abre la app desde claude.ai para sincronizar entre dispositivos.','Tu progreso se guarda en este navegador.')
 import os;os.makedirs('site',exist_ok=True);open('site/index.html','w').write(host)
+
+# ---------- versión de ella ----------
+import json,subprocess
+raw=open('data.js').read();me=raw.index('const ME={');me2=raw.index('\n',me);raw2=raw[:me]+raw[me2+1:]
+i=raw2.index('const CARDS=');cu=open('cues.js').read();k=cu.index('CARDS.forEach(')
+data2=raw2[:i]+open('isa.js').read()+raw2[i:]+cu[:k]+open('isa-cues.js').read()+cu[k:]
+js="const fs=require('fs');globalThis.localStorage={getItem:()=>null};const A=(0,eval)('(()=>{'+fs.readFileSync('/tmp/a.js','utf8')+';return{CARDS,STORY,KIT}})()'),B=(0,eval)('(()=>{'+fs.readFileSync('/tmp/b.js','utf8')+';return{CARDS,STORY,JOBS}})()');const o={},L=[];const m=new Map(A.CARDS.map(c=>[c.id,c]));B.CARDS.forEach(c=>{const p=m.get(c.id);if(['s1-4','s8-3'].includes(c.id)){}else if(!p||p.en!==c.en){o[c.id]='i-'+c.id;L.push({f:'i-'+c.id,t:c.en,v:0})}if(!p||p.q!==c.q){o[c.id+'q']='i-'+c.id+'q';L.push({f:'i-'+c.id+'q',t:c.q,v:1})}});const H={};B.STORY.forEach((s,i)=>s.en.forEach((t,j)=>{if(A.STORY[i].en[j]!==t){H[i+'-'+j]='i-h'+i+'-'+j;L.push({f:'i-h'+i+'-'+j,t,v:0})}}));Object.entries(B.JOBS).forEach(([k,v])=>[1,2].forEach(n=>L.push({f:'i-j-'+k+'-'+n,t:v[n],v:0})));fs.writeFileSync('isa-lines.json',JSON.stringify(L));console.log(JSON.stringify({o,H}))"
+open('/tmp/a.js','w').write(d);open('/tmp/b.js','w').write(data2)
+z=json.loads(subprocess.check_output(['node','-e',js]))
+data2+='\nconst HA='+json.dumps(z['H'])+';{const O='+json.dumps(z['o'])+';CARDS.forEach(c=>{c.a=O[c.id];c.qa=O[c.id+"q"]});CARDS.find(c=>c.id==="s1-4").a="i-j-"+JK+"-1";CARDS.find(c=>c.id==="s8-3").a="i-j-"+JK+"-2"}\n'
+data2=data2.replace('BACK=new Date("2027-02-01T00:00:00-05:00")','BACK=new Date("2027-02-08T00:00:00-05:00")');assert "2027-02-08T" in data2
+h=host.replace(d,data2);assert h!=host
+def rr(a,b,n=None):
+    global h
+    assert h.count(a)>0 and (n is None or h.count(a)==n),(h.count(a),a);h=h.replace(a,b)
+rr('"voz/"','"../voz/"');rr('night-soft.jpg','../night-soft.jpg');rr('night-wide.jpg','../night-wide.jpg');rr('night-tall.jpg','../night-tall.jpg');rr('"mic.js"','"../mic.js"',1);rr('href="icon-','href="../icon-');rr('register("sw.js")','register("../sw.js")',1)
+rr('content="NYC Sprint"','content="NYC Sprint Isa"',1)
+rr('nyc_','isa_')
+rr('<div class="glass pad stack" id="gemCard"','<div class="glass pad stack"><div><h2>Sobre ti</h2><p class="lead" style="margin-top:8px">Tu nombre y a qué te dedicas cambian tus frases y tus conversaciones.</p></div><button class="btn" id="meB2">Editar</button></div>\n      <div class="glass pad stack" id="gemCard"',1)
+rr('<dialog id="key"','<dialog id="meD" class="glass pad" aria-labelledby="meH"><form id="meForm" style="display:grid;gap:16px"><h2 id="meH">Hola, esta es tu app</h2><p class="lead">Tu avance es solo tuyo y se guarda en este dispositivo.</p><label class="f">Tu nombre<input type="text" id="meN" maxlength="40" autocomplete="given-name" required></label><label class="f">A qué te dedicas<select id="meJ" required></select></label><button class="btn go" type="submit">Continuar</button></form></dialog>\n<dialog id="key"',1)
+rr('#key,#move{','#key,#move,#meD{',1)
+rr('if(GEM&&!gkey)openKey();','if(!me_.n)openMe_();else if(GEM&&!gkey)openKey();',1)
+rr('/* ---------- conexión con Gemini','function openMe_(){$("#meN").value=me_.n||"";$("#meJ").innerHTML=`<option value="">Elige una opción</option>`+Object.entries(JOBS).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join("");$("#meJ").value=me_.j||"";$("#meD").showModal()}\n$("#meB2").onclick=openMe_;$("#meForm").onsubmit=e=>{e.preventDefault();LS.set("isa_me",{n:$("#meN").value.trim(),j:$("#meJ").value});location.reload()};\n/* ---------- conexión con Gemini',1)
+os.makedirs('site/isa',exist_ok=True);open('site/isa/index.html','w').write(h)
+mf=json.load(open('manifest.json'));mf['name']='NYC English Sprint, Isa';mf['short_name']='NYC Sprint Isa';mf['icons']=[{**x,'src':'../'+x['src']} for x in mf['icons']];json.dump(mf,open('site/isa/manifest.json','w'))

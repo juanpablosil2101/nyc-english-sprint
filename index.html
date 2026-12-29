@@ -280,7 +280,7 @@ dialog::backdrop{background:rgba(16,10,22,.6)}
         <button class="btn" id="hostBtn">Contarle a la IA cómo son</button>
       </div>
       <div class="glass pad stack">
-        <div><h2>Kit de conversación</h2><p class="lead" style="margin-top:8px">Tres salidas para no quedarte callado.</p></div>
+        <div><h2>Kit de conversación</h2><p class="lead" style="margin-top:8px">Tres salidas para no quedarte en silencio.</p></div>
         <div class="seg" id="kitSeg" role="group" aria-label="Tipo de frase"></div>
         <ul class="phr" id="kit" lang="en"></ul>
       </div>
@@ -439,7 +439,7 @@ const SCN=[
  {id:16,g:"casa",host:1,n:"Planear juntos",who:"the host couple deciding tomorrow's plan with the learner; they have a car and strong opinions about the city",goal:"Proponer, aceptar, decir que no con tacto y acordar hora y lugar."},
  {id:19,g:"casa",host:1,n:"Despedirse y agradecer",who:"the host couple on the learner's last night, saying goodbye",goal:"Agradecer algo concreto, recordar un momento e invitarlos a Colombia."},
  {id:8,g:"gente",host:1,n:"Conocer a sus amigos",who:"a friend of the hosts who has just been introduced to the learner at a small gathering",goal:"Presentarte en 30 segundos, encontrar algo en común y seguir la charla."},
- {id:17,g:"gente",host:1,n:"Entrar en una charla de grupo",who:"three friends of the hosts (Mia, Chris and Dan) chatting with each other at a house party, in short, casual lines; every few lines leave an opening, but do not ask the learner directly unless they stay out twice; start every line with the speaker's name and a colon",goal:"Reaccionar, pedir contexto, entrar en el tema y opinar sin quedarte callado."},
+ {id:17,g:"gente",host:1,n:"Entrar en una charla de grupo",who:"three friends of the hosts (Mia, Chris and Dan) chatting with each other at a house party, in short, casual lines; every few lines leave an opening, but do not ask the learner directly unless they stay out twice; start every line with the speaker's name and a colon",goal:"Reaccionar, pedir contexto, entrar en el tema y opinar sin quedarte por fuera."},
  {id:18,g:"gente",host:1,n:"Carretera y chalet",who:"the host's husband driving three hours to the mountain with the learner in the passenger seat",goal:"Charla larga: música, trabajo, viajes, silencios cómodos y cambios de tema."},
  {id:10,g:"gente",n:"Fiesta, bar y brindis",who:"a bartender at a loud rooftop bar, and then a stranger who joins the birthday group",goal:"Pedir en la barra, presentar a tu grupo, brindar y cerrar una charla."},
  {id:1,g:"ciudad",n:"Inmigración en JFK",who:"a CBP officer at JFK passport control",goal:"Responder corto y con la verdad: motivo, duración, dónde te quedas, trabajo y regreso."},
@@ -485,6 +485,7 @@ const KIT=[
  ["Reparar",["Sorry, I missed that. What did you say?","Could you say that a little slower?","What does “…” mean?","You mean…, right?","How do you say… in English?"]],
  ["Reaccionar",["No way! Seriously?","That sounds amazing.","Oh no, what happened?","That makes sense.","Same here!"]],
  ["Devolver",["What about you?","How did you guys end up here?","What was that like?","So what happened next?","What do you recommend?"]]];
+const ME={name:"JuanPa",desc:"a Colombian tech professional",stay:"two weeks",ctx:"The learner and his girlfriend stay in their apartment in Queens for two weeks.",who:"jp"};
 const RAW={
  13:[["Te abren la puerta","Hi! It's so nice to finally meet you!"],["Agradecer que te reciben","Thank you so much for having us."],["Entregar un detalle","We brought you a little something from Colombia."],["Preguntar por los zapatos","Should I take my shoes off?"],["Preguntar reglas de la casa","Is there anything we should know about the apartment?"]],
  14:[["Buenos días en la cocina","Morning! Did you sleep well?"],["Ofrecer ayuda","Can I give you a hand with that?"],["Pedir permiso para usar la lavadora","Is it okay if I do some laundry later?"],["Preguntar por su día","How was work today?"],["Avisar a qué hora vuelves","We'll be back around ten. Is that okay?"]],
@@ -499,7 +500,7 @@ const RAW={
  2:[["Buscar el tren","Excuse me, which way is the AirTrain to Jamaica?"],["Confirmar el carro","Hi, are you here for Juan Pablo?"],["Maletas","Could you pop the trunk, please?"],["Tráfico","How long does it usually take at this hour?"]],
  4:[["Pedir un bagel","Can I get an everything bagel with cream cheese?"],["Tostado y para llevar","Toasted, please. And that's to go."],["No entendiste","Sorry, what was that?"],["Eso es todo","That's it, thanks. Can I tap my card?"]],
  5:[["Llegar con reserva","Hi, we have a reservation for two under Osorio."],["Pedir recomendación","What do you recommend? It's our first time here."],["Te trajeron algo equivocado","Sorry, I don't think this is what I ordered."],["Pedir y dividir la cuenta","Can we get the check, please? And can we split it?"]],
- 6:[["Confirmar el tren","Is this the train to Queens?"],["Preguntar si es local o expreso","Is this a local or an express?"],["Cambio de ruta","Is the 7 running today?"],["Perdido","I think I'm going the wrong way. How do I get back?"]],
+ 6:[["Confirmar el tren","Is this the train to Queens?"],["Preguntar si es local o expreso","Is this a local or an express?"],["Cambio de ruta","Is the 7 running today?"],["Vas en sentido contrario","I think I'm going the wrong way. How do I get back?"]],
  7:[["Solo mirando","I'm just looking, thanks."],["Otra talla","Do you have this in a medium?"],["Probarte algo","Where are the fitting rooms?"],["Devolver","I'd like to return this. Here's my receipt."]],
  9:[["Llegar con entrada","Hi, we have tickets for four o'clock."],["Cambiar la hora","Can we switch to an earlier time?"],["Dejar abrigos","Is there a coat check?"],["Pedir una foto","Would you mind taking a picture of us?"]],
  3:[["Alquilar equipo","I'd like to rent a snowboard and boots for the day."],["Decir tu nivel","I'm a beginner. This is pretty new to me."],["Las botas no quedan","These boots are too tight. Can I try a bigger size?"],["Avisar un dolor","I fell and my wrist hurts. Where's ski patrol?"]],
@@ -571,7 +572,7 @@ async function gJson(prompt,{use="fast",wav,wavs,schema,temp=.7}={}){
 const gemSample={json:(p,o={})=>gJson(p,{use:o.modelTier==="complex"?"best":"fast",wav:o.wav})};
 
 /* ---------- audio: archivos nativos, TTS y micrófono ---------- */
-const AUD=new Map([...CARDS.flatMap(c=>[[c.en,c.id],[c.q,c.id+"q"]]),...KIT.flatMap((k,i)=>k[1].map((t,j)=>[t,"k"+i+"-"+j])),...STORY.flatMap((k,i)=>k.en.map((t,j)=>[t,"h"+i+"-"+j]))]);
+const AUD=new Map([...CARDS.flatMap(c=>[[c.en,c.a||c.id],[c.q,c.qa||c.id+"q"]]),...KIT.flatMap((k,i)=>k[1].map((t,j)=>[t,"k"+i+"-"+j])),...STORY.flatMap((k,i)=>k.en.map((t,j)=>[t,(typeof HA!=="undefined"&&HA[i+"-"+j])||"h"+i+"-"+j]))]);
 const player=new Audio(); player.preload="auto"; let playN=0;
 function stopAudio(){playN++;player.pause();try{speechSynthesis?.cancel()}catch(e){}tts?.stop().catch(()=>{})}
 /* devuelve true si sonó hasta el final */
@@ -741,7 +742,7 @@ function renderHosts(){const has=hosts.n||hosts.w||hosts.l||hosts.s;$("#hostSum"
 $("#hostBtn").onclick=()=>{$("#hoN").value=hosts.n||"";$("#hoW").value=hosts.w||"";$("#hoL").value=hosts.l||"";$("#hoS").value=hosts.s||"";$("#hosts").showModal()};
 $("#hoX").onclick=()=>$("#hosts").close();
 $("#hostForm").onsubmit=async e=>{e.preventDefault();hosts={n:$("#hoN").value.trim(),w:$("#hoW").value.trim(),l:$("#hoL").value.trim(),s:$("#hoS").value};LS.set("nyc_hosts",hosts);renderHosts();$("#hosts").close();try{await hostDoc?.set(hosts)}catch(e){}};
-const hostCtx=s=>s.host?`Host couple facts: ${hosts.n?"names: "+hosts.n+". ":""}${hosts.w?"jobs: "+hosts.w+". ":""}${hosts.l?"they like: "+hosts.l+". ":""}${hosts.s?"language: "+hosts.s+". ":""}The learner and his girlfriend stay in their apartment in Queens for two weeks. Never invent facts that contradict this.`:"";
+const hostCtx=s=>s.host?`Host couple facts: ${hosts.n?"names: "+hosts.n+". ":""}${hosts.w?"jobs: "+hosts.w+". ":""}${hosts.l?"they like: "+hosts.l+". ":""}${hosts.s?"language: "+hosts.s+". ":""}${ME.ctx} Never invent facts that contradict this.`:"";
 
 /* ---------- ruta, viaje y escenarios ---------- */
 let rv="plan";
@@ -817,7 +818,7 @@ function liveText(who,t){
 async function goLive(){
   const me=rp,s=rp.s;endLive();uiMode("wait");stat("");
   const past=rp.turns.length?`\nThe conversation already started. Continue naturally from here:\n${transcript()}`:"";
-  const system=`You are role-playing ${s.who}, in a live spoken conversation. The learner is JuanPa, a Colombian tech professional (Spanish native, English level ${level()}) preparing for two weeks in New York in January 2027. Scenario goal: ${s.goal}
+  const system=`You are role-playing ${s.who}, in a live spoken conversation. The learner is ${ME.name}, ${ME.desc} (Spanish native, English level ${level()}) preparing for ${ME.stay} in New York in January 2027. Scenario goal: ${s.goal}
 ${RULES(s)}
 Speak only American English, in character, ${["slowly, with simple words and short sentences","at a natural pace","fast, with idioms and casual reductions"][lvl-1]}. One or two short sentences per turn, then stop and wait. ${s.id===0?"":"Every few turns add one small realistic complication or topic change."}
 Never correct or teach during the scene. If you did not understand something, react as a real person would and ask them to repeat it. If the learner speaks Spanish or gets stuck, stay in character and offer two simple words that could help. Natural chances to use these phrases are welcome, but do not say them yourself: ${CARDS.filter(c=>c.s===s.id).map(c=>c.en).join(" | ")}${past}`;
@@ -839,7 +840,7 @@ async function aiTurn(hint){
   const me=rp; await canAsk; if(me!==rp)return;
   if(GEM)sample=gkey?gemSample:null; if(!sample){stat(GEM?"Conecta Gemini para conversar.":"El roleplay funciona al abrir la app en claude.ai. Mientras tanto, usa “Copiar para modo voz”.",GEM?()=>openKey():null);return}
   const s=rp.s, n=rp.turns.filter(t=>t.r==="me").length;
-  const prompt=`You are role-playing ${s.who}. The learner is JuanPa, a Colombian tech professional (Spanish native, level ${level()}) preparing for two weeks in New York in January 2027. Scenario goal: ${s.goal}
+  const prompt=`You are role-playing ${s.who}. The learner is ${ME.name}, ${ME.desc} (Spanish native, level ${level()}) preparing for ${ME.stay} in New York in January 2027. Scenario goal: ${s.goal}
 ${RULES(s)}
 Speed level ${lvl}/3 (1 = slow, simple words; 2 = natural; 3 = fast, idioms, interruptions). Stay in character, max ${s.id===17?"45 words in total across speakers":"25 words"} per turn, natural spoken American English. ${s.id===0?"":"Every 3 learner turns add one small realistic complication or topic change."} Learner turns so far: ${n}.
 ${hint?"The learner asked for a HINT: give 2-4 words of a useful phrase, not a full sentence.":""}
@@ -895,7 +896,7 @@ const debrief=({r,min})=>`<div class="deb"><h2>${r.level?"Tu nivel hoy: "+esc(r.
  ${r.pron?.length?`<div><b>Sonidos por revisar</b><p><small>Son una pista: practícalos en Frases, donde se comparan con una voz nativa.</small></p><div class="tips">${r.pron.map(p=>`<div class="say"><div style="flex:1"><b lang="en">${esc(p.word)}</b> <span class="lead" lang="en">${esc(p.phrase)}</span><small style="display:block">${esc(p.tip)}</small></div><button class="ico" type="button" data-say="${esc(p.phrase)}" aria-label="Escuchar"><svg class="i"><use href="#i-vol"/></svg></button></div>`).join("")}</div></div>`:""}
  <div><b>Para repasar</b><p class="lead" lang="en">${(r.review||[]).map(esc).join(" / ")}</p></div><div><b>Siguiente paso</b><p class="lead">${esc(r.next)}</p></div><small>Guardado, ${esc(min)} min. Tus correcciones ya están en Frases.</small></div>`;
 const voicePrompt=s=>`Let's do a spoken role-play in English. You are ${s.who}.
-I'm JuanPa, a Colombian tech professional, level ${level()}, spending two weeks in New York in January 2027.
+I'm ${ME.name}, ${ME.desc}, level ${level()}, spending ${ME.stay} in New York in January 2027.
 Goal of the scene: ${s.goal}
 ${RULES(s).trim()}
 Rules: stay in character, one or two short sentences per turn, natural American English, wait for my answer. Do not correct me during the scene. If I freeze, give me 2 or 3 words, never the full sentence. Try to use situations where I need phrases like: ${CARDS.filter(c=>c.s===s.id).map(c=>c.en).join(" | ")||"introducing myself and asking questions back"}.
@@ -1022,8 +1023,8 @@ $("#keyForm").onsubmit=async e=>{e.preventDefault();const k=$("#gKey").value.tri
   try{const r=await fetch(G+"models/"+M.live[0],{headers:{"x-goog-api-key":k}});if(!r.ok&&r.status!==404)throw r.status;gkey=k;LS.set("nyc_gkey",k);sample=gemSample;$("#gKey").value="";gemUI();voiceUI();$("#key").close();const t=keyThen;keyThen=null;t?.()}
   catch(x){m.textContent=typeof x==="number"?"Google no aceptó esa clave ("+x+"). Cópiala completa desde AI Studio.":"No pude conectarme. Revisa tu internet."}$("#gGo").disabled=false};
 $("#mvB").onclick=()=>{$("#mvT").value="";$("#mvM").textContent="";$("#move").showModal()}; $("#mvX").onclick=()=>$("#move").close();
-$("#mvOut").onclick=async()=>{const t=JSON.stringify({v:1,sessions,cardState,steps,modes,hosts});$("#mvT").value=t;try{await navigator.clipboard.writeText(t);$("#mvM").textContent="Copiado. Pégalo en el otro dispositivo y toca Cargar."}catch(e){$("#mvT").select();$("#mvM").textContent="Copia el texto del recuadro."}};
-$("#mvIn").onclick=()=>{try{const d=JSON.parse($("#mvT").value);if(d.v!==1||!Array.isArray(d.sessions))throw 0;const has=new Set(sessions.map(s=>s.ts));sessions=[...sessions,...d.sessions.filter(s=>!has.has(s.ts))].sort((a,b)=>a.ts-b.ts);for(const [k,v] of Object.entries(d.cardState||{}))if(!cardState[k]||v.box>cardState[k].box)cardState[k]=v;modes={...d.modes,...modes};if(!hosts.n&&d.hosts)hosts=d.hosts;LS.set("nyc_sessions",sessions);LS.set("nyc_cards",cardState);LS.set("nyc_modes",modes);LS.set("nyc_hosts",hosts);renderAll();$("#mvM").textContent="Progreso cargado."}catch(e){$("#mvM").textContent="Ese texto no es un progreso válido."}};
+$("#mvOut").onclick=async()=>{const t=JSON.stringify({v:1,who:ME.who,sessions,cardState,steps,modes,hosts});$("#mvT").value=t;try{await navigator.clipboard.writeText(t);$("#mvM").textContent="Copiado. Pégalo en el otro dispositivo y toca Cargar."}catch(e){$("#mvT").select();$("#mvM").textContent="Copia el texto del recuadro."}};
+$("#mvIn").onclick=()=>{try{const d=JSON.parse($("#mvT").value);if(d.v!==1||!Array.isArray(d.sessions))throw 0;if((d.who||"jp")!==ME.who){$("#mvM").textContent="Ese progreso es de otra persona. No lo mezclé con el tuyo.";return}const has=new Set(sessions.map(s=>s.ts));sessions=[...sessions,...d.sessions.filter(s=>!has.has(s.ts))].sort((a,b)=>a.ts-b.ts);for(const [k,v] of Object.entries(d.cardState||{}))if(!cardState[k]||v.box>cardState[k].box)cardState[k]=v;modes={...d.modes,...modes};if(!hosts.n&&d.hosts)hosts=d.hosts;LS.set("nyc_sessions",sessions);LS.set("nyc_cards",cardState);LS.set("nyc_modes",modes);LS.set("nyc_hosts",hosts);renderAll();$("#mvM").textContent="Progreso cargado."}catch(e){$("#mvM").textContent="Ese texto no es un progreso válido."}};
 
 /* ---------- timer ---------- */
 let end=0, left=FULL(), tick=0;

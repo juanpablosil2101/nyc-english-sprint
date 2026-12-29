@@ -18,7 +18,7 @@ async function gJson(prompt,{use="fast",wav,wavs,schema,temp=.7}={}){
 const gemSample={json:(p,o={})=>gJson(p,{use:o.modelTier==="complex"?"best":"fast",wav:o.wav})};
 
 /* ---------- audio: archivos nativos, TTS y micrófono ---------- */
-const AUD=new Map([...CARDS.flatMap(c=>[[c.en,c.id],[c.q,c.id+"q"]]),...KIT.flatMap((k,i)=>k[1].map((t,j)=>[t,"k"+i+"-"+j])),...STORY.flatMap((k,i)=>k.en.map((t,j)=>[t,"h"+i+"-"+j]))]);
+const AUD=new Map([...CARDS.flatMap(c=>[[c.en,c.a||c.id],[c.q,c.qa||c.id+"q"]]),...KIT.flatMap((k,i)=>k[1].map((t,j)=>[t,"k"+i+"-"+j])),...STORY.flatMap((k,i)=>k.en.map((t,j)=>[t,(typeof HA!=="undefined"&&HA[i+"-"+j])||"h"+i+"-"+j]))]);
 const player=new Audio(); player.preload="auto"; let playN=0;
 function stopAudio(){playN++;player.pause();try{speechSynthesis?.cancel()}catch(e){}tts?.stop().catch(()=>{})}
 /* devuelve true si sonó hasta el final */

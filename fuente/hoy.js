@@ -41,7 +41,7 @@ function renderHosts(){const has=hosts.n||hosts.w||hosts.l||hosts.s;$("#hostSum"
 $("#hostBtn").onclick=()=>{$("#hoN").value=hosts.n||"";$("#hoW").value=hosts.w||"";$("#hoL").value=hosts.l||"";$("#hoS").value=hosts.s||"";$("#hosts").showModal()};
 $("#hoX").onclick=()=>$("#hosts").close();
 $("#hostForm").onsubmit=async e=>{e.preventDefault();hosts={n:$("#hoN").value.trim(),w:$("#hoW").value.trim(),l:$("#hoL").value.trim(),s:$("#hoS").value};LS.set("nyc_hosts",hosts);renderHosts();$("#hosts").close();try{await hostDoc?.set(hosts)}catch(e){}};
-const hostCtx=s=>s.host?`Host couple facts: ${hosts.n?"names: "+hosts.n+". ":""}${hosts.w?"jobs: "+hosts.w+". ":""}${hosts.l?"they like: "+hosts.l+". ":""}${hosts.s?"language: "+hosts.s+". ":""}The learner and his girlfriend stay in their apartment in Queens for two weeks. Never invent facts that contradict this.`:"";
+const hostCtx=s=>s.host?`Host couple facts: ${hosts.n?"names: "+hosts.n+". ":""}${hosts.w?"jobs: "+hosts.w+". ":""}${hosts.l?"they like: "+hosts.l+". ":""}${hosts.s?"language: "+hosts.s+". ":""}${ME.ctx} Never invent facts that contradict this.`:"";
 
 /* ---------- ruta, viaje y escenarios ---------- */
 let rv="plan";

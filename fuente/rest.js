@@ -49,7 +49,7 @@ function liveText(who,t){
 async function goLive(){
   const me=rp,s=rp.s;endLive();uiMode("wait");stat("");
   const past=rp.turns.length?`\nThe conversation already started. Continue naturally from here:\n${transcript()}`:"";
-  const system=`You are role-playing ${s.who}, in a live spoken conversation. The learner is JuanPa, a Colombian tech professional (Spanish native, English level ${level()}) preparing for two weeks in New York in January 2027. Scenario goal: ${s.goal}
+  const system=`You are role-playing ${s.who}, in a live spoken conversation. The learner is ${ME.name}, ${ME.desc} (Spanish native, English level ${level()}) preparing for ${ME.stay} in New York in January 2027. Scenario goal: ${s.goal}
 ${RULES(s)}
 Speak only American English, in character, ${["slowly, with simple words and short sentences","at a natural pace","fast, with idioms and casual reductions"][lvl-1]}. One or two short sentences per turn, then stop and wait. ${s.id===0?"":"Every few turns add one small realistic complication or topic change."}
 Never correct or teach during the scene. If you did not understand something, react as a real person would and ask them to repeat it. If the learner speaks Spanish or gets stuck, stay in character and offer two simple words that could help. Natural chances to use these phrases are welcome, but do not say them yourself: ${CARDS.filter(c=>c.s===s.id).map(c=>c.en).join(" | ")}${past}`;
@@ -71,7 +71,7 @@ async function aiTurn(hint){
   const me=rp; await canAsk; if(me!==rp)return;
   if(GEM)sample=gkey?gemSample:null; if(!sample){stat(GEM?"Conecta Gemini para conversar.":"El roleplay funciona al abrir la app en claude.ai. Mientras tanto, usa “Copiar para modo voz”.",GEM?()=>openKey():null);return}
   const s=rp.s, n=rp.turns.filter(t=>t.r==="me").length;
-  const prompt=`You are role-playing ${s.who}. The learner is JuanPa, a Colombian tech professional (Spanish native, level ${level()}) preparing for two weeks in New York in January 2027. Scenario goal: ${s.goal}
+  const prompt=`You are role-playing ${s.who}. The learner is ${ME.name}, ${ME.desc} (Spanish native, level ${level()}) preparing for ${ME.stay} in New York in January 2027. Scenario goal: ${s.goal}
 ${RULES(s)}
 Speed level ${lvl}/3 (1 = slow, simple words; 2 = natural; 3 = fast, idioms, interruptions). Stay in character, max ${s.id===17?"45 words in total across speakers":"25 words"} per turn, natural spoken American English. ${s.id===0?"":"Every 3 learner turns add one small realistic complication or topic change."} Learner turns so far: ${n}.
 ${hint?"The learner asked for a HINT: give 2-4 words of a useful phrase, not a full sentence.":""}
@@ -127,7 +127,7 @@ const debrief=({r,min})=>`<div class="deb"><h2>${r.level?"Tu nivel hoy: "+esc(r.
  ${r.pron?.length?`<div><b>Sonidos por revisar</b><p><small>Son una pista: practícalos en Frases, donde se comparan con una voz nativa.</small></p><div class="tips">${r.pron.map(p=>`<div class="say"><div style="flex:1"><b lang="en">${esc(p.word)}</b> <span class="lead" lang="en">${esc(p.phrase)}</span><small style="display:block">${esc(p.tip)}</small></div><button class="ico" type="button" data-say="${esc(p.phrase)}" aria-label="Escuchar"><svg class="i"><use href="#i-vol"/></svg></button></div>`).join("")}</div></div>`:""}
  <div><b>Para repasar</b><p class="lead" lang="en">${(r.review||[]).map(esc).join(" / ")}</p></div><div><b>Siguiente paso</b><p class="lead">${esc(r.next)}</p></div><small>Guardado, ${esc(min)} min. Tus correcciones ya están en Frases.</small></div>`;
 const voicePrompt=s=>`Let's do a spoken role-play in English. You are ${s.who}.
-I'm JuanPa, a Colombian tech professional, level ${level()}, spending two weeks in New York in January 2027.
+I'm ${ME.name}, ${ME.desc}, level ${level()}, spending ${ME.stay} in New York in January 2027.
 Goal of the scene: ${s.goal}
 ${RULES(s).trim()}
 Rules: stay in character, one or two short sentences per turn, natural American English, wait for my answer. Do not correct me during the scene. If I freeze, give me 2 or 3 words, never the full sentence. Try to use situations where I need phrases like: ${CARDS.filter(c=>c.s===s.id).map(c=>c.en).join(" | ")||"introducing myself and asking questions back"}.
@@ -254,6 +254,6 @@ $("#keyForm").onsubmit=async e=>{e.preventDefault();const k=$("#gKey").value.tri
   try{const r=await fetch(G+"models/"+M.live[0],{headers:{"x-goog-api-key":k}});if(!r.ok&&r.status!==404)throw r.status;gkey=k;LS.set("nyc_gkey",k);sample=gemSample;$("#gKey").value="";gemUI();voiceUI();$("#key").close();const t=keyThen;keyThen=null;t?.()}
   catch(x){m.textContent=typeof x==="number"?"Google no aceptó esa clave ("+x+"). Cópiala completa desde AI Studio.":"No pude conectarme. Revisa tu internet."}$("#gGo").disabled=false};
 $("#mvB").onclick=()=>{$("#mvT").value="";$("#mvM").textContent="";$("#move").showModal()}; $("#mvX").onclick=()=>$("#move").close();
-$("#mvOut").onclick=async()=>{const t=JSON.stringify({v:1,sessions,cardState,steps,modes,hosts});$("#mvT").value=t;try{await navigator.clipboard.writeText(t);$("#mvM").textContent="Copiado. Pégalo en el otro dispositivo y toca Cargar."}catch(e){$("#mvT").select();$("#mvM").textContent="Copia el texto del recuadro."}};
-$("#mvIn").onclick=()=>{try{const d=JSON.parse($("#mvT").value);if(d.v!==1||!Array.isArray(d.sessions))throw 0;const has=new Set(sessions.map(s=>s.ts));sessions=[...sessions,...d.sessions.filter(s=>!has.has(s.ts))].sort((a,b)=>a.ts-b.ts);for(const [k,v] of Object.entries(d.cardState||{}))if(!cardState[k]||v.box>cardState[k].box)cardState[k]=v;modes={...d.modes,...modes};if(!hosts.n&&d.hosts)hosts=d.hosts;LS.set("nyc_sessions",sessions);LS.set("nyc_cards",cardState);LS.set("nyc_modes",modes);LS.set("nyc_hosts",hosts);renderAll();$("#mvM").textContent="Progreso cargado."}catch(e){$("#mvM").textContent="Ese texto no es un progreso válido."}};
+$("#mvOut").onclick=async()=>{const t=JSON.stringify({v:1,who:ME.who,sessions,cardState,steps,modes,hosts});$("#mvT").value=t;try{await navigator.clipboard.writeText(t);$("#mvM").textContent="Copiado. Pégalo en el otro dispositivo y toca Cargar."}catch(e){$("#mvT").select();$("#mvM").textContent="Copia el texto del recuadro."}};
+$("#mvIn").onclick=()=>{try{const d=JSON.parse($("#mvT").value);if(d.v!==1||!Array.isArray(d.sessions))throw 0;if((d.who||"jp")!==ME.who){$("#mvM").textContent="Ese progreso es de otra persona. No lo mezclé con el tuyo.";return}const has=new Set(sessions.map(s=>s.ts));sessions=[...sessions,...d.sessions.filter(s=>!has.has(s.ts))].sort((a,b)=>a.ts-b.ts);for(const [k,v] of Object.entries(d.cardState||{}))if(!cardState[k]||v.box>cardState[k].box)cardState[k]=v;modes={...d.modes,...modes};if(!hosts.n&&d.hosts)hosts=d.hosts;LS.set("nyc_sessions",sessions);LS.set("nyc_cards",cardState);LS.set("nyc_modes",modes);LS.set("nyc_hosts",hosts);renderAll();$("#mvM").textContent="Progreso cargado."}catch(e){$("#mvM").textContent="Ese texto no es un progreso válido."}};
 
