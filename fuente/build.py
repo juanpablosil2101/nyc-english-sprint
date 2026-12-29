@@ -239,7 +239,7 @@ h=h[:i]+'''<dialog id="key" class="glass pad" aria-labelledby="gH"><form id="key
    <li><b>2</b><span class="g">Si te muestra las condiciones, léelas y acéptalas para seguir.</span></li>
    <li><b>3</b><span class="g">Verás una lista con una clave ya creada. Toca el icono de copiar, el de los dos cuadritos.
     <span class="kdemo" aria-hidden="true"><span><i>...AB12</i><em>Default Gemini Key</em></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="12" height="14" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg></span>
-    <details><summary>No veo el icono</summary><p>Toca las letras azules de la clave y luego copia la clave completa.</p></details>
+    <details><summary>No veo el icono</summary><p>Toca las letras azules de la clave y luego toca <strong>Copiar clave</strong>.</p></details>
     <details><summary>La lista está vacía</summary><p>Toca <strong>Crear clave de API</strong>, confirma y copia la clave que aparece.</p></details></span></li>
    <li><b>4</b><span class="g">Vuelve a esta página y pega la clave aquí.<button class="btn" type="button" id="gPaste" style="margin-top:10px">Pegar clave</button></span></li></ol>
   <label class="f">Tu clave<input type="password" id="gKey" autocomplete="off" spellcheck="false" required></label>
