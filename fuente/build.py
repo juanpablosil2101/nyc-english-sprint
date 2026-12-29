@@ -183,7 +183,7 @@ r('<div class="glass pad"><h2 style="margin-bottom:16px">Reglas del sprint</h2>'
       <div class="glass pad"><h2 style="margin-bottom:16px">Reglas del sprint</h2>''')
 r('<b>Frases completas</b><small>Bloques listos para usar. En los estudios, su uso se asocia con menos pausas al hablar.</small>','<b>Escucha, repite, responde</b><small>Primero el oído, después tu voz y al final la frase dentro de una conversación, sin leer. Los bloques completos se asocian con menos pausas.</small>')
 r('<b>Pocas correcciones</b><small>Una por turno como máximo y tres al final, para que no pierdas el hilo.</small>','<b>Pocas correcciones</b><small>Máximo dos sonidos por frase y tres al final de cada charla. Se corrige lo que impide entenderte, no el acento.</small>')
-r('connect(); voice();','connect(); voice(); gemUI(); if(GEM&&!gkey)openKey();')
+r('connect(); voice();','connect(); voice(); gemUI(); if(!GEM)pack(); if(GEM&&!gkey)openKey();')
 s=s.replace('.route li','.route>li').replace('.route .n{','.route>li>.n{').replace('.route .done .n,.route .now .n{','.route>.done>.n,.route>.now>.n{').replace('.route .now .n{','.route>.now>.n{').replace('.route .n svg{','.route>li>.n svg{')
 r('@keyframes in{from{opacity:0;transform:translateY(8px)}}','@keyframes in{from{transform:translateY(8px)}}')
 r('>Terminar y evaluar</button>','>Evaluar</button>')

@@ -23,9 +23,9 @@ const player=new Audio(); player.preload="auto"; let playN=0;
 function stopAudio(){playN++;player.pause();try{speechSynthesis?.cancel()}catch(e){}tts?.stop().catch(()=>{})}
 /* devuelve true si sonó hasta el final */
 function playSrc(src,rate=1){const n=++playN;return new Promise(res=>{player.pause();player.src=src;player.preservesPitch=true;player.playbackRate=rate;const done=v=>{player.onended=player.onerror=player.onpause=null;res(v&&n===playN)};player.onended=()=>done(true);player.onerror=()=>done(false);player.play().then(()=>{player.onpause=()=>{if(!player.ended)done(false)}}).catch(()=>done(false))})}
-const ttsMem=new Map();
+const ttsMem=new Map(); let packP=null; const pack=()=>packP=packP||fetch("voz-pack.json").then(r=>r.ok?r.json():null).catch(()=>null);
 async function hear(text,rate=1){
-  if(AUD.has(text))return playSrc("voz/"+AUD.get(text)+".mp3",rate);
+  if(AUD.has(text)){if(GEM)return playSrc("voz/"+AUD.get(text)+".mp3",rate);const p=await pack();const d=p?.[AUD.get(text)];if(d){if(!ttsMem.has(text))ttsMem.set(text,URL.createObjectURL(new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))],{type:"audio/mpeg"})));return playSrc(ttsMem.get(text),rate)}}
   if(tts){try{await tts.speak(text,{rate:Math.max(.7,rate)});return true}catch(e){return false}}
   if(GEM&&gkey){try{let u=ttsMem.get(text);if(!u){const r=await gen(M.tts,{contents:[{parts:[{text:"Say in natural American English: "+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Puck"}}}}});const d=r.candidates?.[0]?.content?.parts?.find(p=>p.inlineData)?.inlineData;if(!d)throw 0;const raw=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));u=URL.createObjectURL(new Blob([/wav/.test(d.mimeType)?raw:wavOf(new Int16Array(raw.buffer,0,raw.length>>1),24000)],{type:"audio/wav"}));ttsMem.set(text,u)}return playSrc(u,rate)}catch(e){}}
   return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate*.95;const v=speechSynthesis.getVoices().filter(v=>/en[-_]US/.test(v.lang));u.voice=v.find(v=>/natural|premium|enhanced|google|samantha/i.test(v.name))||v[0]||null;u.onend=()=>res(true);u.onerror=()=>res(false);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){res(false)}})}
