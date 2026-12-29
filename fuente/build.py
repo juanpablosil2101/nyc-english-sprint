@@ -194,7 +194,7 @@ r('Aquí en claude','Aquí en claude') if 'Aquí en claude' in s else None
 open('src.html','w').write(s); open('index.html','w').write(s.replace('/*DATA*/',d))
 
 host=s.replace('/*DATA*/',d)
-csp="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'"
+csp="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' blob: https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'"
 a='<meta charset="utf-8">';assert host.count(a)==1
 host=host.replace(a,a+'\n<meta http-equiv="Content-Security-Policy" content="'+csp+'">\n<meta name="referrer" content="no-referrer">\n<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="NYC Sprint"><meta name="robots" content="noindex">')
 host=host.replace('</script>\n</body>','if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});\n</script>\n</body>')

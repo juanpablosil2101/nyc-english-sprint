@@ -2,16 +2,16 @@
 const GEM=!window.claude?.use;
 let gkey=GEM?LS.get("nyc_gkey",""):"";
 const G="https://generativelanguage.googleapis.com/v1beta/";
-const M={/* gratis al día: Flash-Lite 500, Flash 20, voz en vivo sin tope */fast:["gemini-3.5-flash-lite","gemini-3.1-flash-lite"],blind:["gemini-3.1-flash-lite","gemini-3.5-flash-lite"],best:["gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"],live:["gemini-4-live","gemini-3.8-live"],tts:["gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts"]};
+const M={/* gratis al día: Flash-Lite 500, Flash 20, voz en vivo sin tope */fast:["gemini-3.5-flash-lite","gemini-3.1-flash-lite"],blind:["gemini-3.5-flash-lite","gemini-3.1-flash-lite"],duel:["gemini-3.1-flash-lite"],best:["gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite"],live:["gemini-4-live","gemini-3.8-live"],tts:["gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts"]};
 const gErr=(st,m)=>({code:st===429?"rate_limited":st===400||st===401||st===403?"bad_key":"failed",status:st,message:m||""});
-async function gen(models,body){
+async function gen(models,body){const slow=models===M.best?22000:15000;
   if(!gkey)throw gErr(401);let last;
-  for(const m of models){let r;try{r=await fetch(G+"models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":gkey},body:JSON.stringify(body)})}catch(e){last=gErr(0,"red");continue}
+  for(const m of models){let r;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),slow);try{r=await fetch(G+"models/"+m+":generateContent",{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json","x-goog-api-key":gkey},body:JSON.stringify(body)})}catch(e){last=gErr(0,"red");continue}finally{clearTimeout(to)}
     if(r.ok)return r.json();let t="";try{t=(await r.json()).error?.message||""}catch(e){} last=gErr(r.status,t); if(/api key/i.test(t))throw gErr(401,t); if(last.code==="bad_key"&&r.status!==400)throw last}
   throw last}
 const b64=u8=>{let s="";for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)};
-async function gJson(prompt,{use="fast",wav,schema,temp=.7}={}){
-  const parts=[];if(wav)parts.push({inlineData:{mimeType:"audio/wav",data:b64(wav)}});parts.push({text:prompt});
+async function gJson(prompt,{use="fast",wav,wavs,schema,temp=.7}={}){
+  const parts=[];if(wavs)wavs.forEach((w,i)=>parts.push({text:["First recording:","Second recording:"][i]},{inlineData:{mimeType:"audio/wav",data:b64(w)}}));if(wav)parts.push({inlineData:{mimeType:"audio/wav",data:b64(wav)}});parts.push({text:prompt});
   const r=await gen(M[use],{contents:[{role:"user",parts}],generationConfig:{temperature:temp,responseMimeType:"application/json",...(schema?{responseSchema:schema}:{})}});
   const t=(r.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("");
   return JSON.parse(t.replace(/^```(json)?|```$/g,"").trim())}
@@ -65,15 +65,16 @@ const S_=(p,r)=>({type:"OBJECT",properties:p,required:r||Object.keys(p)}), STR={
 async function judge(target,rec){
   /* transcripción a ciegas: el modelo no sabe qué frase era, así no la adivina */
   const blind=gJson("Transcribe exactly the English words you hear in this short recording by a non-native speaker. Do not fix or guess: write what it actually sounds like, even if odd. If a word is unintelligible write [?]. If there is no speech return an empty string.",{use:"blind",wav:rec.wav,temp:0,schema:S_({heard:STR})}).catch(e=>({err:e}));
-  const coach=gJson(`You are a demanding but kind American English pronunciation coach for a Colombian Spanish speaker. The recording is an attempt at: "${target}".
-Listen to the audio itself. Judge only sound: vowels (ship/sheep, cat/cut), final consonants, th, v/b, z/s, initial s- clusters without an added "e", word stress, linking and rhythm. A light accent is fine; flag only what makes a New Yorker work to understand.
-score: 0-100 (90+ effortless, 75 clear with accent, 60 some effort, below 50 hard to follow). Do not inflate.
-issues: up to 2, most damaging first. word = the word from the phrase; tip = in Spanish, max 16 words, says what to do with mouth, stress or length.
-rhythm: one short sentence in Spanish about stress and flow, or empty if good.`,{wav:rec.wav,temp:.2,schema:S_({score:INT,issues:{type:"ARRAY",items:S_({word:STR,tip:STR})},rhythm:STR})}).catch(e=>({err:e}));
-  const [b,c]=await Promise.all([blind,coach]); if(b.err&&c.err)throw c.err;
-  const m=match(target,b.err?target:b.heard), sc=c.err?null:Math.max(0,Math.min(100,+c.score||0));
-  return{...m,heard:b.err?null:b.heard,score:sc,issues:c.err?[]:(c.issues||[]).slice(0,2),rhythm:c.err?"":c.rhythm||"",partial:!!(b.err||c.err)}}
-const verdict=r=>{const u=r.of?r.got/r.of:0, s=r.score??(u*100);return u>=.85&&s>=72?2:u>=.6&&s>=50?1:0};
+  /* duelo a ciegas: nativo y aprendiz con la misma vara; sin referencia no hay nota */
+  const coach=refWav(target).then(ref=>!ref?{err:{code:"noref"}}:gJson(`Two different people were asked to say this English phrase: "${target}". Either, both or neither may be a native speaker. Work only from what is audible and treat each recording separately.
+For each: said = the words you hear; sounds = how it really sounds, as a rough respelling, sound by sound; score = 0 to 100 for how close it is to natural American pronunciation (sounds, word stress, linking, rhythm): 95 native, 80 light accent, 65 clear accent, 50 strong accent that takes effort, 0 if it is not this phrase. Use the whole scale.
+Then, for the SECOND recording only, issues: at most 2 words whose sound differs audibly from American pronunciation, most damaging first; empty if none. word = the word; heardAs = respelling of how it was said; tip = instrucción EN ESPAÑOL, máximo 16 palabras, qué hacer con la boca, el acento o la duración.`,{use:"duel",wavs:[ref,rec.wav],temp:0,schema:S_({first:S_({said:STR,sounds:STR,score:INT}),second:S_({said:STR,sounds:STR,score:INT}),issues:{type:"ARRAY",items:S_({word:STR,heardAs:STR,tip:STR})}})})).catch(e=>({err:e}));
+  const [b,c]=await Promise.all([blind,coach]); if(b.err&&c.err)throw b.err;
+  const m=match(target,b.err?target:b.heard), u=m.of?m.got/m.of:0, sc=c.err||u<.5?null:Math.max(0,Math.min(100,Math.round((+c.second?.score||0)+Math.max(0,95-(+c.first?.score||95)))));
+  return{...m,heard:b.err?null:b.heard,score:sc,issues:sc==null||sc>=92?[]:(c.issues||[]).slice(0,2),rhythm:"",partial:!!b.err||(!!c.err&&c.err.code!=="noref")}}
+const verdict=r=>{const u=r.of?r.got/r.of:0, s=r.score??(u*100);return u>=.85&&s>=80?2:u>=.6&&s>=60?1:0};
+const refC=new Map();
+async function refWav(t){if(refC.has(t))return refC.get(t);const src=AUD.has(t)?"voz/"+AUD.get(t)+".mp3":ttsMem.get(t);if(!src)return null;try{const a=await new OfflineAudioContext(1,1,16000).decodeAudioData(await (await fetch(src)).arrayBuffer()),f=a.getChannelData(0),w=wavOf(Int16Array.from(f,v=>Math.max(-1,Math.min(1,v))*32767));refC.set(t,w);return w}catch(e){return null}}
 
 /* ---------- conversación en vivo con Gemini ---------- */
 let live=null;
