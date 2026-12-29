@@ -1,0 +1,202 @@
+s=open('base.html').read()
+def r(a,b,n=1):
+    global s
+    assert s.count(a)==n,(s.count(a),a[:90]); s=s.replace(a,b)
+def cut(a,b,new):
+    global s
+    i=s.index(a); j=s.index(b,i); s=s[:i]+new+s[j:]
+r('App de inglés express en español para un viaje a Nueva York: cuenta regresiva, sesión diaria con timer, ruta de cuatro fases, doce escenarios con roleplay de IA, tarjetas de frases con repetición espaciada y métricas de avance.','App de inglés conversacional en español para un viaje a Nueva York: plan de 20 días, sesión diaria guiada, roleplays con IA por voz o texto, historias contra reloj, tarjetas de frases con repetición espaciada, guía por día de viaje y métricas de avance.')
+# css nuevo
+r('/* rutas */' if '/* rutas */' in s else '/* ruta */','''/* pasos, historia, voz */
+.go-l{display:flex;gap:16px;align-items:center;flex:1;text-align:left;min-height:44px}
+.go-l .g{flex:1}.go-l svg{width:20px;height:20px;color:var(--amber)}
+.kit{display:grid;gap:8px}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.chips span{min-height:44px;display:inline-flex;align-items:center;padding:8px 16px;border-radius:24px;background:var(--in);text-align:left}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}.seg.auto{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+.seg.segb{margin-bottom:16px;border-radius:32px;padding:8px;background:none}
+.clock{font-size:var(--t1);font-weight:500;line-height:1;letter-spacing:-.055em;text-align:center;font-variant-numeric:tabular-nums}
+.rounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.rounds div{padding:8px;border-radius:16px;background:var(--in);color:var(--soft)}.rounds .on{background:var(--in2);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--amber)}.rounds .ok{color:var(--ok)}
+.msg{position:relative}.say{display:flex;gap:8px;align-items:flex-start}.say .ico{width:44px;height:44px;flex:none;margin:-12px -12px -12px 0;color:var(--amber)}
+.rec{background:#ff7d6b!important;color:#2a0c08!important}
+#story,#hosts{width:min(560px,100% - 32px);margin:auto;max-height:calc(100dvh - 32px);overflow:auto;border:1px solid rgba(255,236,222,.17)}
+.day{display:grid;gap:8px;grid-template-columns:48px minmax(0,1fr);padding:16px 0;border-top:1px solid var(--line)}.day:first-child{border:0;padding-top:0}
+.day .n{width:48px;text-align:center;line-height:1.2}.day .n b{display:block;font-size:var(--t2)}
+.day.now .n{color:var(--amber)}.day .chips{margin-top:8px}.day .chips button{padding:8px 16px;font-size:var(--t4)}
+.gh{padding:16px 8px 8px;font-weight:600}
+.two-b{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}
+
+/* ruta */''')
+r('.bars{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;','.bars{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;')
+r('.goal{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(255,238,226,.45);pointer-events:none}','.bars .bk{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:100%;max-width:32px;border-radius:8px;background:var(--in);z-index:0}.bars i{position:relative}.bars .num{white-space:nowrap;height:18px}')
+r('<symbol id="i-redo"','''<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M6 11.500a6 6 0 0 0 12 0M12 17.500V21"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 10v4h3.500L12 18V6L7.500 10H4ZM15.500 9.500a3.500 3.500 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol>
+<symbol id="i-redo"''')
+# hoy
+r('<h1 class="lead">Vuelas a New York en</h1>','<h1 class="lead" id="kLead">Vuelas a New York en</h1>')
+r('<small>Inicio 21 oct</small><small>Tiempo del plan</small><small>Vuelo 18 ene</small>','<small>Inicio 29 dic</small><small>Plan de 20 días</small><small>Vuelo 18 ene</small>')
+r('<small>Semana</small>','<small>Día</small>')
+cut('<div class="cols">\n    <div class="glass pad stack" id="sesion">','</section>\n\n<section class="view" id="v-ruta"','''<div class="cols">
+    <div class="glass pad stack" id="sesion">
+      <div class="row sp"><small id="todayLabel"></small><b class="num" id="timer" aria-label="Tiempo restante">45:00</b></div>
+      <div><h2 id="todayTitle"></h2><p class="lead" id="todayWhy" style="margin-top:8px"></p></div>
+      <div class="seg two" id="mode" role="group" aria-label="Duración de hoy"><button data-m="0">Completa, 45 min</button><button data-m="1">Corta, 15 min</button></div>
+      <ol class="list" id="todaySteps"></ol>
+      <button class="btn go" id="startRp">Empezar</button>
+      <div class="two-b"><button class="btn" id="tStart">Iniciar timer</button><button class="btn" id="copyVoice">Copiar para modo voz</button></div>
+      <small id="copyMsg" role="status" hidden></small>
+      <div class="in" id="gateNow"></div>
+      <div class="in" id="late" hidden></div>
+    </div>
+    <div class="stack">
+      <div class="glass pad stack">
+        <div><h2>Tus anfitriones</h2><p class="lead" id="hostSum" style="margin-top:8px"></p></div>
+        <button class="btn" id="hostBtn">Contarle a la IA cómo son</button>
+      </div>
+      <div class="glass pad stack">
+        <div><h2>Kit de conversación</h2><p class="lead" style="margin-top:8px">Tres salidas para no quedarte callado.</p></div>
+        <div class="seg" id="kitSeg" role="group" aria-label="Tipo de frase"></div>
+        <ul class="phr" id="kit" lang="en"></ul>
+      </div>
+    </div>
+  </div>
+''')
+# ruta
+cut('<header class="vh"><p class="lead">Vas en la fase','</section>','''<header class="vh"><p class="lead" id="rL">Vas en la fase</p><div class="big"><b id="rN">–</b><span id="rU">de 5</span></div><p class="lead" id="rT"></p></header>
+  <div class="seg two segb glass" id="rSeg" role="group" aria-label="Qué ver"><button data-r="plan">Plan de estudio</button><button data-r="viaje">Tu viaje</button></div>
+  <div class="glass pad"><ol class="route" id="route"></ol><div id="trip" hidden></div></div>
+''')
+r('<span>de 12</span></div><p class="lead">Toca uno para practicarlo con la IA. Queda listo con Survival de 3.5 o más.</p>','<span id="eT"></span></div><p class="lead">Toca uno para practicarlo con la IA. Queda listo con un logro de 3.5 o más.</p>')
+r('<ul class="scn" id="scnGrid"></ul>','<div id="scnGrid"></div>')
+# metricas
+r('<p class="lead">Minutos esta semana</p><div class="big"><b id="mN">0</b><span>de 150</span></div>','<p class="lead">Minutos practicados</p><div class="big"><b id="mN">0</b><span id="mT"></span></div>')
+r('<h2>Minutos por semana</h2>','<h2>Minutos por día</h2>')
+r('<h2>Survival por escenario</h2>','<h2>Logro por escenario</h2>')
+# metodo
+cut('<header class="vh"><p class="lead">El método usa','</section>\n</main>','''<header class="vh"><p class="lead">El método combina</p><div class="big"><b>5</b><span>técnicas</span></div><p class="lead">El plan parte de lo que vas a hacer allá, no de un temario de gramática. Más de la mitad de los roleplays son con tus anfitriones y su gente.</p></header>
+  <div class="cols" style="margin:0">
+    <div class="glass pad"><ul class="list">
+      <li><div class="g"><b>Tareas reales primero</b><small>Task-based language teaching: cada escenario sale de tu itinerario. Un reanálisis de 2022 encontró un efecto positivo moderado (g = 0.61), menor que el reportado en 2019.</small></div></li>
+      <li><div class="g"><b>Misma historia, menos tiempo</b><small>Técnica 4/3/2, adaptada a 90, 60 y 45 segundos. Repetir con el reloj encima ayuda a hablar con menos pausas.</small></div></li>
+      <li><div class="g"><b>Frases completas</b><small>Bloques listos para usar. En los estudios, su uso se asocia con menos pausas al hablar.</small></div></li>
+      <li><div class="g"><b>Repaso espaciado para 20 días</b><small>Cada frase vuelve a 1, 2, 4 y 6 días. Para plazos de pocas semanas, el intervalo óptimo ronda el 20 % del plazo.</small></div></li>
+      <li><div class="g"><b>Pocas correcciones</b><small>Una por turno como máximo y tres al final, para que no pierdas el hilo.</small></div></li>
+    </ul></div>
+    <div class="stack">
+      <div class="glass pad"><h2 style="margin-bottom:16px">Reglas del sprint</h2><ul class="list">
+        <li><div class="g"><b>Habla, no escribas</b><small>Usa el micrófono de la app o el del teclado. Si solo escribes, no entrenas la boca ni el oído.</small></div></li>
+        <li><div class="g"><b>Pregunta de vuelta</b><small>En cada roleplay social, al menos tres preguntas tuyas. Es lo que mantiene viva una charla.</small></div></li>
+        <li><div class="g"><b>Un día difícil no se pierde</b><small>Cambia a la sesión corta. Quince minutos sostienen el hábito y el repaso.</small></div></li>
+        <li><div class="g"><b>Allá sigue la práctica</b><small>Pide a tus anfitriones que te hablen en inglés en un momento fijo del día, como el desayuno.</small></div></li>
+      </ul></div>
+      <div class="glass pad"><h2>Expectativa honesta</h2><p style="margin-top:8px">En 20 días no se sube un nivel completo de inglés. Lo alcanzable es <b>responder sin congelarte en situaciones que ya ensayaste</b>: convivir, contar tus historias, seguir una charla y resolver el viaje.</p></div>
+      <div class="glass pad"><h2 style="margin-bottom:16px">Fuentes</h2><ul class="list">
+        <li><a class="g" href="https://katalog.lib.cas.cz/KNAV/EdsRecord/edsair,edsair.doi...........80e168d3ba3c7fa4b4a8a6cbbae83b83">Xuan, Cheung y Liu (2022), enseñanza por tareas</a></li>
+        <li><a class="g" href="https://www.lrdc.pitt.edu/perfettilab/pubpdfs/de%20Jong%20Language%20Learning.pdf">De Jong y Perfetti (2011), técnica 4/3/2</a></li>
+        <li><a class="g" href="https://eric.ed.gov/?id=EJ1253795">Frases hechas y fluidez (ERIC EJ1253795)</a></li>
+        <li><a class="g" href="https://www.yorku.ca/ncepeda/publications/CVRWP2008.html">Cepeda y otros (2008), repaso espaciado</a></li>
+      </ul></div>
+    </div>
+  </div>
+''')
+r('.lead{color:var(--soft)}','.lead{color:var(--soft)}a{color:var(--amber);text-underline-offset:4px}')
+# registro
+r('<small>Copia los puntajes del debrief de Coach Sam, de 1 a 5.</small>','<small>Copia los puntajes que te dio el modo voz, de 1 a 5.</small>')
+r('value="25" inputmode="numeric"','value="15" inputmode="numeric"')
+r('>Survival<input','>Logro<input')
+r('<label class="f">Precisión<input type="number" id="lfP"','<label class="f">Interacción<input type="number" id="lfI" min="1" max="5" step=".5" value="3" inputmode="decimal" required></label>\n    <label class="f">Precisión<input type="number" id="lfP"')
+# roleplay
+r('<div class="row"><textarea id="rpIn"','<div class="row"><button class="ico" id="rpMic" aria-label="Hablar" style="background:var(--in2);flex:none" hidden><svg class="i"><use href="#i-mic"/></svg></button><textarea id="rpIn"')
+r('<dialog id="rp" aria','''<dialog id="hosts" class="glass pad" aria-labelledby="hoH"><form id="hostForm" style="display:grid;gap:16px">
+  <div class="row sp"><h2 id="hoH">Tus anfitriones</h2><button type="button" class="ico" id="hoX" aria-label="Cerrar" style="background:var(--in2)"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <small id="hoNote">Con esto la IA los interpreta mejor. Todo es opcional.</small>
+  <label class="f">Cómo se llaman<input type="text" id="hoN" maxlength="80" placeholder="Ella y él"></label>
+  <label class="f">A qué se dedican<input type="text" id="hoW" maxlength="160"></label>
+  <label class="f">Qué les gusta<input type="text" id="hoL" maxlength="200" placeholder="Comida, deportes, series"></label>
+  <label class="f">Cómo hablan inglés<select id="hoS"><option value="">No sé todavía</option><option value="both native American English speakers">Los dos son nativos</option><option value="she speaks Spanish and English, he is a native English speaker who knows little Spanish">Ella habla español, él casi no</option><option value="both fluent but non-native English speakers">Los dos lo hablan como segundo idioma</option></select></label>
+  <button class="btn go" type="submit">Guardar</button>
+</form></dialog>
+
+<dialog id="story" class="glass pad" aria-labelledby="stT"><div class="stack">
+  <div class="row sp"><small>Misma historia, menos tiempo</small><button class="ico" id="stX" aria-label="Cerrar" style="background:var(--in2)"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div><h2 id="stT"></h2><p class="lead" id="stQ" style="margin-top:8px"></p></div>
+  <ul class="phr" id="stE" lang="en"></ul>
+  <div class="rounds" id="stR"></div>
+  <div class="clock" id="stC" role="timer">1:30</div>
+  <button class="btn go" id="stGo">Empezar vuelta 1</button>
+  <small id="stM" role="status">Cuéntala en voz alta en inglés. No pares a corregirte; si te falta una palabra, descríbela.</small>
+</div></dialog>
+
+<dialog id="rp" aria''')
+# script
+i=s.index('const pl=(n,a,b)=>'); 
+s=s.replace('const pl=(n,a,b)=>n===1?a:b, VIEWS','const byId=id=>+id===0?DIAG:+id===99?SIM:SCN.find(s=>s.id==id), pl=(n,a,b)=>n===1?a:b, VIEWS')
+cut('/* ---------- plan ---------- */','/* ---------- hoy ---------- */',open('plan.js').read())
+cut('/* ---------- hoy ---------- */','/* ---------- roleplay con IA ---------- */',open('hoy.js').read())
+cut('/* ---------- roleplay con IA ---------- */','/* ---------- timer ---------- */',open('rest.js').read())
+r('let end=0, left=1500e3','let end=0, left=FULL()')
+r('left=1500e3;$("#tStart").textContent="Otra ronda"','left=FULL();$("#tStart").textContent="Otra ronda"')
+r('left<1500e3?left:0','left<FULL()?left:0')
+r('const FIELDS=["lfScn","lfMin","lfF","lfC","lfP","lfS","lfErr","rpIn"]','const FIELDS=["lfScn","lfMin","lfF","lfC","lfI","lfP","lfS","lfErr","rpIn","hoN","hoW","hoL","hoS"]')
+r('  connect();\n}','  connect(); voice();\n}')
+r('d.logOpen)$("#log").showModal();','d.logOpen)$("#log").showModal(); if(d.hostOpen)$("#hosts").showModal(); drawT();')
+r('logOpen:$("#log").open','logOpen:$("#log").open,hostOpen:$("#hosts").open')
+r('db.collection("cards").onSnapshot','loadHosts(); db.collection("cards").onSnapshot')
+r('renderDeck();renderMetrics()},bad)','renderDeck();renderHeader();renderMetrics()},bad)')
+r('$("#goSes").onclick=$("#pin").onclick=()=>$("#sesion")','const goSes=()=>$("#sesion")')
+r('"auto":"smooth"});\nfunction light','"auto":"smooth"});\n$("#goSes").onclick=$("#pin").onclick=goSes;\nfunction light')
+r('function renderAll(){renderHeader();','function renderAll(){renderKit();renderHosts();renderHeader();')
+r('{day=iso(today());renderAll();place()}','{day=iso(today());if(!end)left=FULL();renderAll();drawT();place()}')
+r('<div class="flash" id="card" aria-live="polite"></div>','<div class="rounds" id="stages" style="margin-top:16px"></div><div class="flash" id="card" aria-live="polite"></div>')
+r('<div class="grade" id="cardBtns"></div>','<div class="grade" id="cardBtns"></div><small id="deckMsg" role="status" style="display:block;margin-top:16px;min-height:20px"></small>')
+r('Lee la situación, di la frase <b>en voz alta</b> y luego revélala. Cada acierto la aleja más días.','Primero la escuchas, luego la repites y al final contestas con ella. Cada acierto la aleja más días.')
+r('/* ruta */','''.orb{--l:0;width:112px;height:112px;border-radius:50%;margin:24px auto;display:grid;place-items:center;background:radial-gradient(circle at 34% 28%,#ffd9a8,#ffa956 58%,#d9743a);color:var(--onamber);box-shadow:0 0 calc(24px + var(--l)*72px) calc(var(--l)*20px) #ff9b4a80;transition:box-shadow .08s,transform .2s}
+.orb svg{width:40px;height:40px;stroke-width:1.5}.orb.on{animation:pulse 1.1s ease-in-out infinite}.orb.rec{background:radial-gradient(circle at 34% 28%,#ffc9b8,#ff7d6b 60%,#c94a45)}.orb.wait{opacity:.6;animation:pulse 1.1s ease-in-out infinite}
+.wd span{white-space:nowrap}.wd .ok{color:var(--ok)}.tips{display:grid;gap:12px;text-align:left;margin-top:16px}.tips small{display:block}.tips .say .ico{margin:0}
+.cue{margin-top:8px}.lk{min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}
+#liveBox{text-align:center}#liveBox .orb{width:88px;height:88px;margin:8px auto}#liveBox .orb svg{width:32px;height:32px}
+#key,#move{width:min(520px,100% - 32px);margin:auto;max-height:calc(100dvh - 32px);overflow:auto;border:1px solid rgba(255,236,222,.17)}
+/* ruta */''')
+r('<div class="glass comp">','''<div class="glass comp" id="liveBox" hidden><button class="orb wait" id="liveOrb" aria-label="Pausar o seguir hablando"><svg class="i"><use href="#i-mic"/></svg></button><b id="liveT" role="status">Conectando…</b><div class="row" style="margin-top:16px"><button class="btn" id="rpHint2" style="flex:1">Pista</button><button class="btn" id="rpEnd2" style="flex:2">Evaluar la charla</button></div></div>
+  <div class="glass comp" id="textBox">''')
+r('<button class="btn" id="rpRetry" hidden>Reintentar</button>','<button class="btn" id="rpRetry" hidden>Reintentar</button><button class="btn" id="rpSwap" hidden>Escribir</button>')
+r('<small id="storeNote"></small>','<button class="btn" id="mvB">Pasar mi progreso a otro dispositivo</button><small id="storeNote"></small>')
+r('<dialog id="hosts"','''<dialog id="key" class="glass pad" aria-labelledby="gH"><form id="keyForm" style="display:grid;gap:16px" autocomplete="off">
+  <div class="row sp"><h2 id="gH">Conecta Gemini</h2><button type="button" class="ico" id="gX" aria-label="Cerrar" style="background:var(--in2)"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <p class="lead">Con tu clave gratuita la app conversa contigo por voz y corrige tu pronunciación.</p>
+  <ol class="list"><li><b>1</b><span class="g">Abre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> y copia tu clave.</span></li><li><b>2</b><span class="g">Pégala aquí. Se guarda solo en este dispositivo.</span></li></ol>
+  <label class="f">Clave de Gemini<input type="password" id="gKey" autocomplete="off" spellcheck="false" required></label>
+  <small>En el nivel gratuito, Google puede usar tu voz y tus textos para mejorar sus productos. No cuentes datos sensibles.</small>
+  <button class="btn go" type="submit" id="gGo">Guardar y probar</button><button class="btn" type="button" id="gDel" hidden>Borrar la clave de este dispositivo</button><small id="gMsg" role="status"></small>
+</form></dialog>
+<dialog id="move" class="glass pad" aria-labelledby="mvH"><div class="stack">
+  <div class="row sp"><h2 id="mvH">Pasar mi progreso</h2><button class="ico" id="mvX" aria-label="Cerrar" style="background:var(--in2)"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <p class="lead">Copia aquí, pega en el otro dispositivo y carga. La clave de Gemini no se incluye.</p>
+  <textarea id="mvT" rows="4" aria-label="Progreso" placeholder="Pega aquí el progreso copiado"></textarea>
+  <div class="two-b"><button class="btn" id="mvOut">Copiar el mío</button><button class="btn go" id="mvIn">Cargar</button></div><small id="mvM" role="status"></small>
+</div></dialog>
+
+<dialog id="hosts"''')
+r('<div class="glass pad"><h2 style="margin-bottom:16px">Reglas del sprint</h2>','''<div class="glass pad stack" id="gemCard" hidden><div><h2>Gemini en vivo</h2><p class="lead" id="gemS" style="margin-top:8px"></p></div><button class="btn go" id="gemB">Conectar</button></div>
+      <div class="glass pad stack" id="gemLink"><div><h2>Versión con Gemini en vivo</h2><p class="lead" style="margin-top:8px">Conversación hablada sin turnos y corrección de cada sonido con tu propia voz.</p></div><a class="btn go" href="https://juanpablosil2101.github.io/nyc-english-sprint/" target="_blank" rel="noopener" style="text-decoration:none">Abrir</a></div>
+      <div class="glass pad"><h2 style="margin-bottom:16px">Reglas del sprint</h2>''')
+r('<b>Frases completas</b><small>Bloques listos para usar. En los estudios, su uso se asocia con menos pausas al hablar.</small>','<b>Escucha, repite, responde</b><small>Primero el oído, después tu voz y al final la frase dentro de una conversación, sin leer. Los bloques completos se asocian con menos pausas.</small>')
+r('<b>Pocas correcciones</b><small>Una por turno como máximo y tres al final, para que no pierdas el hilo.</small>','<b>Pocas correcciones</b><small>Máximo dos sonidos por frase y tres al final de cada charla. Se corrige lo que impide entenderte, no el acento.</small>')
+r('connect(); voice();','connect(); voice(); gemUI(); if(GEM&&!gkey)openKey();')
+s=s.replace('.route li','.route>li').replace('.route .n{','.route>li>.n{').replace('.route .done .n,.route .now .n{','.route>.done>.n,.route>.now>.n{').replace('.route .now .n{','.route>.now>.n{').replace('.route .n svg{','.route>li>.n svg{')
+r('@keyframes in{from{opacity:0;transform:translateY(8px)}}','@keyframes in{from{transform:translateY(8px)}}')
+r('>Terminar y evaluar</button>','>Evaluar</button>')
+r('.comp textarea{','.comp .btn{padding:8px 12px;white-space:nowrap}.comp textarea{')
+d=open('data.js').read()+open('cues.js').read()
+r('/* ---------- plan de 20 días',open('ai.js').read()+'/* ---------- plan de 20 días')
+r('Aquí en claude','Aquí en claude') if 'Aquí en claude' in s else None
+open('src.html','w').write(s); open('index.html','w').write(s.replace('/*DATA*/',d))
+
+host=s.replace('/*DATA*/',d)
+csp="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'"
+a='<meta charset="utf-8">';assert host.count(a)==1
+host=host.replace(a,a+'\n<meta http-equiv="Content-Security-Policy" content="'+csp+'">\n<meta name="referrer" content="no-referrer">\n<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="NYC Sprint"><meta name="robots" content="noindex">')
+host=host.replace('</script>\n</body>','if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});\n</script>\n</body>')
+host=host.replace('Guardando en este navegador. Abre la app desde claude.ai para sincronizar entre dispositivos.','Tu progreso se guarda en este navegador.')
+import os;os.makedirs('site',exist_ok=True);open('site/index.html','w').write(host)
