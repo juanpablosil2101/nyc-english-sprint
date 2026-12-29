@@ -134,6 +134,7 @@ label:has(.ck:checked) .g{opacity:.62}
 .wd span{white-space:nowrap}.wd .ok{color:var(--ok)}.tips{display:grid;gap:12px;text-align:left;margin-top:16px}.tips small{display:block}.tips .say .ico{margin:0}
 .cue{margin-top:8px}.lk{min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}
 #liveBox{text-align:center}#liveBox .orb{width:88px;height:88px;margin:8px auto}#liveBox .orb svg{width:32px;height:32px}
+#key .list li{align-items:flex-start}#key .list .btn{display:flex;width:100%;justify-content:center}.kdemo{display:flex;justify-content:space-between;align-items:center;margin:10px 0;padding:12px 14px;border-radius:14px;background:var(--in2)}.kdemo i,.kdemo em{display:block;font-style:normal}.kdemo i{color:#8ab4ff}.kdemo em{font-size:13px;opacity:.75}.kdemo svg{box-sizing:content-box;padding:7px;border-radius:10px;outline:2px solid #ffb35c;color:#ffb35c}#key summary{cursor:pointer;padding:8px 0;font-size:15px;text-decoration:underline;text-underline-offset:3px}#key details p{margin:0 0 8px;font-size:15px}
 #key,#move,#meD{width:min(520px,100% - 32px);margin:auto;max-height:calc(100dvh - 32px);overflow:auto;border:1px solid rgba(255,236,222,.17)}
 /* ruta */
 .route>li{position:relative;padding:0 0 32px 48px}
@@ -378,13 +379,21 @@ dialog::backdrop{background:rgba(16,10,22,.6)}
 </form></dialog>
 
 <dialog id="meD" class="glass pad" aria-labelledby="meH"><form id="meForm" style="display:grid;gap:16px"><h2 id="meH">Hola, esta es tu app</h2><p class="lead">Tu avance es solo tuyo y se guarda en este dispositivo.</p><label class="f">Tu nombre<input type="text" id="meN" maxlength="40" autocomplete="given-name" required></label><label class="f">A qué te dedicas<select id="meJ" required></select></label><button class="btn go" type="submit">Continuar</button></form></dialog>
-<dialog id="key" class="glass pad" aria-labelledby="gH"><form id="keyForm" style="display:grid;gap:16px" autocomplete="off">
-  <div class="row sp"><h2 id="gH">Conecta Gemini</h2><button type="button" class="ico" id="gX" aria-label="Cerrar" style="background:var(--in2)"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <p class="lead">Con tu clave gratuita la app conversa contigo por voz y corrige tu pronunciación.</p>
-  <ol class="list"><li><b>1</b><span class="g">Abre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> y copia tu clave.</span></li><li><b>2</b><span class="g">Pégala aquí. Se guarda solo en este dispositivo.</span></li></ol>
-  <label class="f">Clave de Gemini<input type="password" id="gKey" autocomplete="off" spellcheck="false" required></label>
-  <small>En el nivel gratuito, Google puede usar tu voz y tus textos para mejorar sus productos. No cuentes datos sensibles.</small>
-  <button class="btn go" type="submit" id="gGo">Guardar y probar</button><button class="btn" type="button" id="gDel" hidden>Borrar la clave de este dispositivo</button><small id="gMsg" role="status"></small>
+<dialog id="key" class="glass pad" aria-labelledby="gH"><form id="keyForm" style="display:grid;gap:18px" autocomplete="off">
+  <div class="row sp"><h2 id="gH">Activa la voz</h2><button type="button" class="ico" id="gX" aria-label="Cerrar" style="background:var(--in2)"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <p class="lead">Para conversar contigo, la app necesita una clave gratis de Google. Se hace una sola vez, en unos 2 minutos. No pagas nada ni necesitas suscripción.</p>
+  <ol class="list">
+   <li><b>1</b><span class="g">Toca <strong>Abrir Google</strong> y entra con tu Gmail personal.<a class="btn" style="margin-top:10px;text-decoration:none" href="https://aistudio.google.com/apikey?hl=es" target="_blank" rel="noopener">Abrir Google</a></span></li>
+   <li><b>2</b><span class="g">Si te muestra las condiciones, léelas y acéptalas para seguir.</span></li>
+   <li><b>3</b><span class="g">Verás una lista con una clave ya creada. Toca el icono de copiar, el de los dos cuadritos.
+    <span class="kdemo" aria-hidden="true"><span><i>...AB12</i><em>Default Gemini Key</em></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="12" height="14" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg></span>
+    <details><summary>No veo el icono</summary><p>Toca las letras azules de la clave y luego copia la clave completa.</p></details>
+    <details><summary>La lista está vacía</summary><p>Toca <strong>Crear clave de API</strong>, confirma y copia la clave que aparece.</p></details></span></li>
+   <li><b>4</b><span class="g">Vuelve a esta página y pega la clave aquí.<button class="btn" type="button" id="gPaste" style="margin-top:10px">Pegar clave</button></span></li></ol>
+  <label class="f">Tu clave<input type="password" id="gKey" autocomplete="off" spellcheck="false" required></label>
+  <button class="btn go" type="submit" id="gGo">Activar</button><small id="gMsg" role="status"></small>
+  <small>Google no te pedirá tarjeta. Si ves “Configurar la facturación”, no la toques. No le compartas tu clave a nadie. Google puede usar tu voz y tus textos para mejorar sus productos, así que no cuentes datos privados.</small>
+  <button class="btn" type="button" id="gLater">Ahora no, solo escuchar frases</button><button class="btn" type="button" id="gDel" hidden>Borrar la clave de este dispositivo</button>
 </form></dialog>
 <dialog id="move" class="glass pad" aria-labelledby="mvH"><div class="stack">
   <div class="row sp"><h2 id="mvH">Pasar mi progreso</h2><button class="ico" id="mvX" aria-label="Cerrar" style="background:var(--in2)"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -878,7 +887,7 @@ function lock(b){busy=b;["#rpSend","#rpHint","#rpEnd","#rpHint2","#rpEnd2"].forE
 const why=e=>e?.code==="not_granted"?"Permite que la app consulte a Claude para practicar aquí.":e?.code==="rate_limited"?"Límite gratuito del momento. Espera un minuto.":e?.code==="bad_key"?"Gemini rechazó la clave. Revísala en el botón de información.":"No llegó respuesta.";
 async function aiTurn(hint){
   const me=rp; await canAsk; if(me!==rp)return;
-  if(GEM)sample=gkey?gemSample:null; if(!sample){stat(GEM?"Conecta Gemini para conversar.":"El roleplay funciona al abrir la app en claude.ai. Mientras tanto, usa “Copiar para modo voz”.",GEM?()=>openKey():null);return}
+  if(GEM)sample=gkey?gemSample:null; if(!sample){stat(GEM?"Activa la voz para conversar.":"El roleplay funciona al abrir la app en claude.ai. Mientras tanto, usa “Copiar para modo voz”.",GEM?()=>openKey():null);return}
   const s=rp.s, n=rp.turns.filter(t=>t.r==="me").length;
   const prompt=`You are role-playing ${s.who}. The learner is ${ME.name}, ${ME.desc} (Spanish native, level ${level()}) preparing for ${ME.stay} in New York in January 2027. Scenario goal: ${s.goal}
 ${RULES(s)}
@@ -994,7 +1003,7 @@ function renderDeck(){
   else{B.innerHTML=(cur.q?ib("cu","vol","Escuchar"):"")+`<button class="btn go" id="see">Ya respondí, comparar</button>`;if(cur.q)$("#cu").onclick=()=>hear(cur.q);$("#see").onclick=()=>{first="see";renderDeck();hear(cur.en)}}
   noRec();
 }
-function noRec(){if(canRec())$("#deckMsg").textContent="";else $("#deckMsg").textContent=GEM?"Conecta Gemini para que te corrija la pronunciación.":"Este navegador no da micrófono a la app. Compara de oído."}
+function noRec(){if(canRec())$("#deckMsg").textContent="";else $("#deckMsg").textContent=GEM?"Activa la voz para que te corrija la pronunciación.":"Este navegador no da micrófono a la app. Compara de oído."}
 async function say(r){beatT();const o=$("#orb"),id=cur.id;o?.classList.add("on");await hear(cur.en,r);if(cur?.id===id){ear++;$("#orb")?.classList.remove("on")}}
 const beatT=()=>{const n=Date.now();if(lastDeck)tDeck+=Math.min(60e3,n-lastDeck);lastDeck=n};
 const words=r=>r.words.map(w=>{const x=norm(w.w).join(""),bad=r.issues?.some(i=>norm(i.word).join("")===x&&x);return `<span class="${!w.ok?"no":bad?"mid":"ok"}">${esc(w.w)}</span>`}).join(" ");
@@ -1059,11 +1068,11 @@ $("#meB2").onclick=openMe_;$("#meForm").onsubmit=e=>{e.preventDefault();LS.set("
 let keyThen=null;
 function openKey(then){keyThen=then||null;$("#gKey").value="";$("#gMsg").textContent=gkey?"Ya hay una clave guardada en este dispositivo.":"";$("#gDel").hidden=!gkey;if(!$("#key").open)$("#key").showModal()}
 function gemUI(){$("#gemCard").hidden=!GEM;$("#gemLink").hidden=GEM;$("#gemS").textContent=gkey?"Conectado. La clave está solo en este dispositivo.":"Sin conectar. Hace falta para conversar por voz y corregir tu pronunciación."; $("#gemB").textContent=gkey?"Cambiar clave":"Conectar"}
-$("#gemB").onclick=()=>openKey(); $("#gX").onclick=()=>$("#key").close();
+const cleanKey=t=>(t.match(/AIza[\w-]{30,}|AQ\.[\w.-]{20,}/)||[t.replace(/\s+/g,"")])[0];$("#gLater").onclick=()=>$("#key").close();$("#gPaste").onclick=async()=>{const m=$("#gMsg");try{const t=await navigator.clipboard.readText();if(!t.trim())throw 0;$("#gKey").value=cleanKey(t);m.textContent="Clave pegada. Ahora toca Activar."}catch(e){$("#gKey").focus();m.textContent="Mantén el dedo en el recuadro y elige Pegar."}};$("#gemB").onclick=()=>openKey(); $("#gX").onclick=()=>$("#key").close();
 $("#gDel").onclick=()=>{gkey="";try{localStorage.removeItem("isa_gkey")}catch(e){}sample=null;gemUI();$("#key").close();voiceUI()};
-$("#keyForm").onsubmit=async e=>{e.preventDefault();const k=$("#gKey").value.trim(),m=$("#gMsg");if(!k)return;m.textContent="Probando…";$("#gGo").disabled=true;
+$("#keyForm").onsubmit=async e=>{e.preventDefault();const k=cleanKey($("#gKey").value),m=$("#gMsg");if(!k)return;m.textContent="Probando…";$("#gGo").disabled=true;
   try{const r=await fetch(G+"models/"+M.live[0],{headers:{"x-goog-api-key":k}});if(!r.ok&&r.status!==404)throw r.status;gkey=k;LS.set("isa_gkey",k);sample=gemSample;$("#gKey").value="";gemUI();voiceUI();$("#key").close();const t=keyThen;keyThen=null;t?.()}
-  catch(x){m.textContent=typeof x==="number"?"Google no aceptó esa clave ("+x+"). Cópiala completa desde AI Studio.":"No pude conectarme. Revisa tu internet."}$("#gGo").disabled=false};
+  catch(x){m.textContent=typeof x==="number"?x===429||x>=500?"Google está ocupado. Espera un minuto y toca Activar otra vez.":"Esa clave no funcionó. Vuelve al paso 3, cópiala con el icono y pégala de nuevo.":"No pude conectarme. Revisa tu internet."}$("#gGo").disabled=false};
 $("#mvB").onclick=()=>{$("#mvT").value="";$("#mvM").textContent="";$("#move").showModal()}; $("#mvX").onclick=()=>$("#move").close();
 $("#mvOut").onclick=async()=>{const t=JSON.stringify({v:1,who:ME.who,sessions,cardState,steps,modes,hosts});$("#mvT").value=t;try{await navigator.clipboard.writeText(t);$("#mvM").textContent="Copiado. Pégalo en el otro dispositivo y toca Cargar."}catch(e){$("#mvT").select();$("#mvM").textContent="Copia el texto del recuadro."}};
 $("#mvIn").onclick=()=>{try{const d=JSON.parse($("#mvT").value);if(d.v!==1||!Array.isArray(d.sessions))throw 0;if((d.who||"jp")!==ME.who){$("#mvM").textContent="Ese progreso es de otra persona. No lo mezclé con el tuyo.";return}const has=new Set(sessions.map(s=>s.ts));sessions=[...sessions,...d.sessions.filter(s=>!has.has(s.ts))].sort((a,b)=>a.ts-b.ts);for(const [k,v] of Object.entries(d.cardState||{}))if(!cardState[k]||v.box>cardState[k].box)cardState[k]=v;modes={...d.modes,...modes};if(!hosts.n&&d.hosts)hosts=d.hosts;LS.set("isa_sessions",sessions);LS.set("isa_cards",cardState);LS.set("isa_modes",modes);LS.set("isa_hosts",hosts);renderAll();$("#mvM").textContent="Progreso cargado."}catch(e){$("#mvM").textContent="Ese texto no es un progreso válido."}};

@@ -223,5 +223,33 @@ rr('<dialog id="key"','<dialog id="meD" class="glass pad" aria-labelledby="meH">
 rr('#key,#move{','#key,#move,#meD{',1)
 rr('if(GEM&&!gkey)openKey();','if(!me_.n)openMe_();else if(GEM&&!gkey)openKey();',1)
 rr('/* ---------- conexión con Gemini','function openMe_(){$("#meN").value=me_.n||"";$("#meJ").innerHTML=`<option value="">Elige una opción</option>`+Object.entries(JOBS).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join("");$("#meJ").value=me_.j||"";$("#meD").showModal()}\n$("#meB2").onclick=openMe_;$("#meForm").onsubmit=e=>{e.preventDefault();LS.set("isa_me",{n:$("#meN").value.trim(),j:$("#meJ").value});location.reload()};\n/* ---------- conexión con Gemini',1)
-os.makedirs('site/isa',exist_ok=True);open('site/isa/index.html','w').write(h)
+os.makedirs('site/isa',exist_ok=True);h=h.replace('Conecta Gemini','Activa la voz')
+open('site/isa/index.html','w').write(h)
 mf=json.load(open('manifest.json'));mf['name']='NYC English Sprint, Isa';mf['short_name']='NYC Sprint Isa';mf['icons']=[{**x,'src':'../'+x['src']} for x in mf['icons']];json.dump(mf,open('site/isa/manifest.json','w'))
+# ---------- guía de la clave para ella ----------
+def one(a,b):
+    global h
+    assert h.count(a)==1,(h.count(a),a);h=h.replace(a,b)
+i=h.index('<dialog id="key"');j=h.index('</dialog>',i)+9
+h=h[:i]+'''<dialog id="key" class="glass pad" aria-labelledby="gH"><form id="keyForm" style="display:grid;gap:18px" autocomplete="off">
+  <div class="row sp"><h2 id="gH">Activa la voz</h2><button type="button" class="ico" id="gX" aria-label="Cerrar" style="background:var(--in2)"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <p class="lead">Para conversar contigo, la app necesita una clave gratis de Google. Se hace una sola vez, en unos 2 minutos. No pagas nada ni necesitas suscripción.</p>
+  <ol class="list">
+   <li><b>1</b><span class="g">Toca <strong>Abrir Google</strong> y entra con tu Gmail personal.<a class="btn" style="margin-top:10px;text-decoration:none" href="https://aistudio.google.com/apikey?hl=es" target="_blank" rel="noopener">Abrir Google</a></span></li>
+   <li><b>2</b><span class="g">Si te muestra las condiciones, léelas y acéptalas para seguir.</span></li>
+   <li><b>3</b><span class="g">Verás una lista con una clave ya creada. Toca el icono de copiar, el de los dos cuadritos.
+    <span class="kdemo" aria-hidden="true"><span><i>...AB12</i><em>Default Gemini Key</em></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="12" height="14" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg></span>
+    <details><summary>No veo el icono</summary><p>Toca las letras azules de la clave y luego copia la clave completa.</p></details>
+    <details><summary>La lista está vacía</summary><p>Toca <strong>Crear clave de API</strong>, confirma y copia la clave que aparece.</p></details></span></li>
+   <li><b>4</b><span class="g">Vuelve a esta página y pega la clave aquí.<button class="btn" type="button" id="gPaste" style="margin-top:10px">Pegar clave</button></span></li></ol>
+  <label class="f">Tu clave<input type="password" id="gKey" autocomplete="off" spellcheck="false" required></label>
+  <button class="btn go" type="submit" id="gGo">Activar</button><small id="gMsg" role="status"></small>
+  <small>Google no te pedirá tarjeta. Si ves “Configurar la facturación”, no la toques. No le compartas tu clave a nadie. Google puede usar tu voz y tus textos para mejorar sus productos, así que no cuentes datos privados.</small>
+  <button class="btn" type="button" id="gLater">Ahora no, solo escuchar frases</button><button class="btn" type="button" id="gDel" hidden>Borrar la clave de este dispositivo</button>
+</form></dialog>'''+h[j:]
+one('#key,#move,#meD{','#key .list li{align-items:flex-start}#key .list .btn{display:flex;width:100%;justify-content:center}.kdemo{display:flex;justify-content:space-between;align-items:center;margin:10px 0;padding:12px 14px;border-radius:14px;background:var(--in2)}.kdemo i,.kdemo em{display:block;font-style:normal}.kdemo i{color:#8ab4ff}.kdemo em{font-size:13px;opacity:.75}.kdemo svg{box-sizing:content-box;padding:7px;border-radius:10px;outline:2px solid #ffb35c;color:#ffb35c}#key summary{cursor:pointer;padding:8px 0;font-size:15px;text-decoration:underline;text-underline-offset:3px}#key details p{margin:0 0 8px;font-size:15px}\n#key,#move,#meD{')
+one('const k=$("#gKey").value.trim(),m=$("#gMsg");','const k=cleanKey($("#gKey").value),m=$("#gMsg");')
+one('"Google no aceptó esa clave ("+x+"). Cópiala completa desde AI Studio."','x===429||x>=500?"Google está ocupado. Espera un minuto y toca Activar otra vez.":"Esa clave no funcionó. Vuelve al paso 3, cópiala con el icono y pégala de nuevo."')
+one('$("#gemB").onclick=()=>openKey();','const cleanKey=t=>(t.match(/AIza[\\w-]{30,}|AQ\\.[\\w.-]{20,}/)||[t.replace(/\\s+/g,"")])[0];$("#gLater").onclick=()=>$("#key").close();$("#gPaste").onclick=async()=>{const m=$("#gMsg");try{const t=await navigator.clipboard.readText();if(!t.trim())throw 0;$("#gKey").value=cleanKey(t);m.textContent="Clave pegada. Ahora toca Activar."}catch(e){$("#gKey").focus();m.textContent="Mantén el dedo en el recuadro y elige Pegar."}};$("#gemB").onclick=()=>openKey();')
+h=h.replace('Conecta Gemini','Activa la voz')
+open('site/isa/index.html','w').write(h)
