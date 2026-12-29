@@ -1,0 +1,24 @@
+{"skill": "f578aba9.66b5b71c", "harness": "1.1", 
+ "name": "Repaso de inglés",
+ "prompt": "Quiero tener mi aplicación de inglés NYC English Sprint como widget en el celular, para ir adelantando las actividades de inglés y repasando varias veces en el transcurso del día, fácilmente desde el celular, sin perder el seguimiento que hacía en el computador.",
+ "look": {
+  "level": 3,
+  "style": "Ventanas encendidas",
+  "idea": "La frase que toca y cuántas quedan hoy",
+  "hero": "La situación en español y la frase en inglés",
+  "archetype": "dots",
+  "palette": "ciruela profundo, tinta blanca, ámbar de ventanas",
+  "type": "default"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

@@ -134,7 +134,7 @@ label:has(.ck:checked) .g{opacity:.62}
 .wd span{white-space:nowrap}.wd .ok{color:var(--ok)}.tips{display:grid;gap:12px;text-align:left;margin-top:16px}.tips small{display:block}.tips .say .ico{margin:0}
 .cue{margin-top:8px}.lk{min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}
 #liveBox{text-align:center}#liveBox .orb{width:88px;height:88px;margin:8px auto}#liveBox .orb svg{width:32px;height:32px}
-#key,#move{width:min(520px,100% - 32px);margin:auto;max-height:calc(100dvh - 32px);overflow:auto;border:1px solid rgba(255,236,222,.17)}
+#key,#move,#cel{width:min(520px,100% - 32px);margin:auto;max-height:calc(100dvh - 32px);overflow:auto;border:1px solid rgba(255,236,222,.17)}
 /* ruta */
 .route>li{position:relative;padding:0 0 32px 48px}
 .route>li:last-child{padding-bottom:0}
@@ -333,6 +333,7 @@ dialog::backdrop{background:rgba(16,10,22,.6)}
     </ul></div>
     <div class="stack">
       <div class="glass pad stack" id="gemCard" hidden><div><h2>Gemini en vivo</h2><p class="lead" id="gemS" style="margin-top:8px"></p></div><button class="btn go" id="gemB">Conectar</button></div>
+      <div class="glass pad stack"><div><h2>Seguir en el celular</h2><p class="lead" style="margin-top:8px">Pasa tu progreso y tu conexión con Gemini al celular con un código QR.</p></div><button class="btn go" id="celB">Mostrar código</button></div>
       <div class="glass pad stack" id="isaCard" hidden><div><h2>Activar la app de Isabel</h2><p class="lead" style="margin-top:8px">Copia un mensaje con su enlace, ya activado con tu clave. Envíaselo solo a ella: quien tenga el enlace puede usar tu clave.</p></div><button class="btn go" id="isaB">Copiar mensaje para Isabel</button><small id="isaM" role="status"></small></div>
       <div class="glass pad stack" id="gemLink"><div><h2>Versión con Gemini en vivo</h2><p class="lead" style="margin-top:8px">Conversación hablada sin turnos y corrección de cada sonido con tu propia voz.</p></div><a class="btn go" href="https://juanpablosil2101.github.io/nyc-english-sprint/" target="_blank" rel="noopener" style="text-decoration:none">Abrir</a></div>
       <div class="glass pad"><h2 style="margin-bottom:16px">Reglas del sprint</h2><ul class="list">
@@ -385,6 +386,13 @@ dialog::backdrop{background:rgba(16,10,22,.6)}
   <small>En el nivel gratuito, Google puede usar tu voz y tus textos para mejorar sus productos. No cuentes datos sensibles.</small>
   <button class="btn go" type="submit" id="gGo">Guardar y probar</button><button class="btn" type="button" id="gDel" hidden>Borrar la clave de este dispositivo</button><small id="gMsg" role="status"></small>
 </form></dialog>
+<dialog id="cel" class="glass pad" aria-labelledby="ceH"><div class="stack">
+  <div class="row sp"><h2 id="ceH">Seguir en el celular</h2><button class="ico" id="ceX" aria-label="Cerrar" style="background:var(--in2)"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <p class="lead">Escanéalo con la cámara del celular y abre el enlace en Safari o Chrome.</p>
+  <div id="ceQ" style="background:#fff;border-radius:16px;padding:16px;width:min(440px,100%);margin:0 auto"></div>
+  <small id="ceM" role="status"></small>
+  <button class="btn" id="ceC">Copiar enlace completo</button>
+  <small>El código contiene tu clave de Gemini. No lo publiques ni lo compartas.</small></div></dialog>
 <dialog id="move" class="glass pad" aria-labelledby="mvH"><div class="stack">
   <div class="row sp"><h2 id="mvH">Pasar mi progreso</h2><button class="ico" id="mvX" aria-label="Cerrar" style="background:var(--in2)"><svg class="i"><use href="#i-x"/></svg></button></div>
   <p class="lead">Copia aquí, pega en el otro dispositivo y carga. La clave de Gemini no se incluye.</p>
@@ -987,7 +995,7 @@ function dictate(on){return new Promise((ok,no)=>{let t="",k=0;const fin=()=>{cl
 function grade(g){
   beatT();const id=cur.id, st=cardState[id], old=st?.box||0, nb=g===0?1:g===1?Math.max(1,old):Math.min(4,old+1), P=pool(), at=P.findIndex(c=>c.id===id), f=$("#deckFilter").value||"due";
   const d=today();d.setDate(d.getDate()+BOXDAYS[nb]);
-  cardState[id]={box:nb,due:d.getTime(),first:st?.first||iso(today()),day:iso(today()),p:Math.max(st?.p||0,res?.score||0)}; saveCard(id);
+  cardState[id]={box:nb,t:Date.now(),due:d.getTime(),first:st?.first||iso(today()),day:iso(today()),p:Math.max(st?.p||0,res?.score||0)}; saveCard(id);
   newCard(f==="due"?null:P[(at+1)%P.length]||null); renderDeck(); renderHeader();
   if(f==="due"&&!dueDeck().length){tick2("fr",true);cta2();const m=Math.min(20,Math.round(tDeck/6e4));tDeck=0;if(m)saveSession({date:iso(today()),scn:-2,min:m,src:"frases"})}
   else if(cur&&stage==="listen")say(1);
@@ -1017,6 +1025,32 @@ $("#logForm").onsubmit=e=>{e.preventDefault(); const v=i=>Math.min(5,Math.max(1,
 /* ---------- conexión con Gemini y traslado entre dispositivos ---------- */
 let keyThen=null;
 function openKey(then){keyThen=then||null;$("#gKey").value="";$("#gMsg").textContent=gkey?"Ya hay una clave guardada en este dispositivo.":"";$("#gDel").hidden=!gkey;if(!$("#key").open)$("#key").showModal()}
+/* cada frase conserva su último repaso */
+function mergeCards(c){let n=0;for(const [k,v] of Object.entries(c||{})){const o=cardState[k];if(!v||typeof v!=="object"||!(v.box>=1&&v.box<=4))continue;if(!o||(v.t||0)>(o.t||0)||((v.t||0)===(o.t||0)&&v.due>o.due)){cardState[k]={...o,...v,first:o?.first||v.first,p:Math.max(o?.p||0,v.p||0)};n++}}if(n)LS.set("nyc_cards",cardState);return n}
+const b64u=a=>{let s="";a.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const pipe=async(a,T)=>new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(T)).arrayBuffer());
+const celLink=async f=>{const ss=f===0?sessions:sessions.map(({ts,date,scn,min,F,C,P,I,S,lv,h,src})=>({ts,date,scn,min,F,C,P,I,S,lv,h,src})),d={v:1,k:gkey,hosts:f<2?hosts:{},cards:cardState,sessions:f<2?ss:ss.slice(-8),steps,modes,lvl};
+  return location.origin+location.pathname+"#movil="+b64u(await pipe(new TextEncoder().encode(JSON.stringify(d)),new CompressionStream("deflate-raw")))};
+$("#ceX").onclick=()=>$("#cel").close();
+$("#celB").onclick=async()=>{$("#ceQ").innerHTML="";$("#ceM").textContent="Preparando…";$("#cel").showModal();try{
+  if(!window.qrcode)await new Promise((a,b)=>{const s=document.createElement("script");s.src="qr.js";s.onload=a;s.onerror=b;document.head.append(s)});
+  let u="",f=0;for(;f<3;f++){u=await celLink(f);if(u.length<640)break}
+  if(u.length>1100){$("#ceM").textContent="Ya hay mucho progreso para un código. Usa Copiar enlace completo y ábrelo en el celular.";return}
+  const r=qrcode(0,"L");r.addData(u,"Byte");r.make();$("#ceQ").innerHTML=r.createSvgTag({cellSize:4,margin:0,scalable:true});$("#ceQ svg").style.cssText="display:block;width:100%;height:auto";$("#ceM").textContent=f?"Incluye frases, calificaciones y conexión. Para llevar también tus correcciones, usa el enlace completo.":"Incluye todo tu progreso hasta ahora.";
+  }catch(e){$("#ceM").textContent="No pude crear el código. Usa Copiar enlace completo."}};
+$("#ceC").onclick=async()=>{try{const u=await celLink(0);await navigator.clipboard.writeText(u);$("#ceM").textContent="Copiado. Ábrelo en el celular."}catch(e){$("#ceM").textContent="No pude copiarlo. Toca otra vez."}};
+/* #movil= trae el progreso; #frases=id&w= abre una frase y recibe lo repasado en el widget */
+async function takeHash(){
+  let m=location.hash.match(/^#movil=([\w-]+)$/);
+  if(m){history.replaceState(null,"",location.pathname);try{const a=Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)),d=JSON.parse(new TextDecoder().decode(await pipe(a,new DecompressionStream("deflate-raw"))));if(d.v!==1||!Array.isArray(d.sessions))throw 0;
+    if(typeof d.k==="string"&&d.k){gkey=d.k;LS.set("nyc_gkey",gkey);sample=gemSample}if(d.hosts?.n||d.hosts?.w||d.hosts?.l){hosts=d.hosts;LS.set("nyc_hosts",hosts)}
+    const by=new Map(sessions.map(s=>[s.ts,s]));d.sessions.forEach(s=>by.has(s.ts)||by.set(s.ts,s));sessions=[...by.values()].sort((a,b)=>a.ts-b.ts);LS.set("nyc_sessions",sessions);mergeCards(d.cards);
+    if(d.steps?.d===iso(today())){steps={d:d.steps.d,v:{...d.steps.v,...(steps.d===d.steps.d?steps.v:{})}};LS.set("nyc_steps",steps)}modes={...d.modes,...modes};LS.set("nyc_modes",modes);
+    gemUI();voiceUI();renderAll();document.querySelectorAll("dialog[open]").forEach(x=>x.close());$("#ceQ").innerHTML="";$("#ceQ").hidden=$("#ceC").hidden=true;$("#cel .lead").textContent="Listo. Tu progreso y la conexión con Gemini ya están en este celular.";$("#cel small:last-child").textContent="";$("#cel").showModal()
+  }catch(e){$("#ceQ").hidden=true;$("#ceM").textContent="Ese código no se pudo leer. Genera uno nuevo en el computador.";$("#cel").showModal()}return}
+  m=location.hash.match(/^#frases=([\w-]+)(?:&w=([\w.,-]*))?$/);
+  if(m){const c={};(m[2]||"").split(",").forEach(x=>{const [id,b,du,fi,t]=x.split("."),D=n=>{const u=new Date(n*864e5);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate())};const ms=parseInt(t,36)*1e3;if(CARDS.some(k=>k.id===id)&&+b>=1&&+du>2e4&&ms>0&&ms<Date.now()+6e4)c[id]={box:+b,due:D(+du).getTime(),first:iso(D(+fi)),day:iso(new Date(ms)),t:ms}});
+    history.replaceState(null,"",location.pathname+"#frases");const n=mergeCards(c),k=CARDS.find(x=>x.id===m[1]);if(n)renderAll();show("frases");if(k&&!busyD){$("#deckFilter").value=dueDeck().some(x=>x.id===k.id)?"due":"all";newCard(k);stage="listen";renderDeck()}}}
 $("#isaB").onclick=async()=>{const t="Isabel, tu app de inglés ya está lista. Toca este enlace y empieza a practicar: "+new URL("isa/#activar="+encodeURIComponent(gkey),location.origin+location.pathname).href;try{await navigator.clipboard.writeText(t);$("#isaM").textContent="Copiado. Pégalo en el chat de Isabel."}catch(e){$("#isaM").textContent="No pude copiarlo. Toca el botón otra vez."}};
 function gemUI(){$("#isaCard").hidden=!gkey;$("#gemCard").hidden=!GEM;$("#gemLink").hidden=GEM;$("#gemS").textContent=gkey?"Conectado. La clave está solo en este dispositivo.":"Sin conectar. Hace falta para conversar por voz y corregir tu pronunciación."; $("#gemB").textContent=gkey?"Cambiar clave":"Conectar"}
 $("#gemB").onclick=()=>openKey(); $("#gX").onclick=()=>$("#key").close();
@@ -1052,7 +1086,7 @@ function place(){const im=$("#photo"),W=im.naturalWidth,H=im.naturalHeight; if(!
   const px=(w-W*s)/2+x*W*s, py=(h-H*s)/2+y*H*s; $("#pin").hidden=false; const pw=$("#pin").offsetWidth, flip=px+pw+16>w;
   Object.assign($("#pin").style,{left:flip?px-pw+16+"px":px+"px",top:py+"px",flexDirection:flip?"row-reverse":"row"}); const top=$(".dock").getBoundingClientRect().top+scrollY; if(tab==="hoy")hit=py+24>top; light()}
 addEventListener("scroll",light,{passive:true}); addEventListener("resize",place); $("#photo").onload=place;
-addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==tab)show(h)});
+addEventListener("hashchange",()=>{if(/^#(movil|frases)=/.test(location.hash)){takeHash();return}const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==tab)show(h)});
 
 function renderAll(){renderKit();renderHosts();renderHeader();renderToday();renderRoute();renderScn();renderDeck();renderMetrics()}
 let day=iso(today()); addEventListener("visibilitychange",()=>{if(!document.hidden&&iso(today())!==day){day=iso(today());if(!end)left=FULL();renderAll();drawT();place()}});
@@ -1060,12 +1094,12 @@ let day=iso(today()); addEventListener("visibilitychange",()=>{if(!document.hidd
 /* una versión nueva no borra lo que estabas escribiendo */
 const FIELDS=["lfScn","lfMin","lfF","lfC","lfI","lfP","lfS","lfErr","rpIn","hoN","hoW","hoL","hoS"];
 function start(d){
-  d=d||{}; renderAll(); const h=location.hash.slice(1); show(VIEWS.includes(h)?h:VIEWS.includes(d.tab)?d.tab:"hoy",true); place();
+  d=d||{}; renderAll(); const hash0=location.hash, h=hash0.slice(1); show(VIEWS.includes(h)?h:VIEWS.includes(d.tab)?d.tab:"hoy",true); place();
   FIELDS.forEach(i=>{if(d.f&&i in d.f)$("#"+i).value=d.f[i]});
   if(d.left){left=d.left;if(d.run)runT();else{drawT();$("#tStart").textContent="Continuar"}}
   if(d.rp&&!d.rp.done){rp=d.rp;if(d.open){openRp(rp.s);if(rp.turns.at(-1)?.r==="me")aiTurn()}}
   if(d.logOpen)$("#log").showModal(); if(d.hostOpen)$("#hosts").showModal(); drawT();
-  connect(); voice(); gemUI(); if(!GEM)pack(); if(GEM&&!gkey)openKey();
+  connect(); voice(); gemUI(); if(!GEM)pack(); if(/^#(movil|frases)=/.test(hash0))takeHash();else if(GEM&&!gkey)openKey();
 }
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,f:Object.fromEntries(FIELDS.map(i=>[i,$("#"+i).value])),left:end?end-Date.now():left<FULL()?left:0,run:!!end,rp,open:$("#rp").open,logOpen:$("#log").open,hostOpen:$("#hosts").open}));
