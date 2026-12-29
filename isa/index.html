@@ -135,7 +135,7 @@ label:has(.ck:checked) .g{opacity:.62}
 .cue{margin-top:8px}.lk{min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}
 #liveBox{text-align:center}#liveBox .orb{width:88px;height:88px;margin:8px auto}#liveBox .orb svg{width:32px;height:32px}
 #key .list li{align-items:flex-start}#key .list .btn{display:flex;width:100%;justify-content:center}.kdemo{display:flex;justify-content:space-between;align-items:center;margin:10px 0;padding:12px 14px;border-radius:14px;background:var(--in2)}.kdemo i,.kdemo em{display:block;font-style:normal}.kdemo i{color:#8ab4ff}.kdemo em{font-size:13px;opacity:.75}.kdemo svg{box-sizing:content-box;padding:7px;border-radius:10px;outline:2px solid #ffb35c;color:#ffb35c}#key summary{cursor:pointer;padding:8px 0;font-size:15px;text-decoration:underline;text-underline-offset:3px}#key details p{margin:0 0 8px;font-size:15px}
-#key,#move,#meD{width:min(520px,100% - 32px);margin:auto;max-height:calc(100dvh - 32px);overflow:auto;border:1px solid rgba(255,236,222,.17)}
+#key,#move,#meD,#wel{width:min(520px,100% - 32px);margin:auto;max-height:calc(100dvh - 32px);overflow:auto;border:1px solid rgba(255,236,222,.17)}
 /* ruta */
 .route>li{position:relative;padding:0 0 32px 48px}
 .route>li:last-child{padding-bottom:0}
@@ -334,7 +334,7 @@ dialog::backdrop{background:rgba(16,10,22,.6)}
     </ul></div>
     <div class="stack">
       <div class="glass pad stack"><div><h2>Sobre ti</h2><p class="lead" style="margin-top:8px">Tu nombre y a qué te dedicas cambian tus frases y tus conversaciones.</p></div><button class="btn" id="meB2">Editar</button></div>
-      <div class="glass pad stack" id="gemCard" hidden><div><h2>Gemini en vivo</h2><p class="lead" id="gemS" style="margin-top:8px"></p></div><button class="btn go" id="gemB">Conectar</button></div>
+      <div class="glass pad stack" id="gemCard" hidden><div><h2>Voz y pronunciación</h2><p class="lead" id="gemS" style="margin-top:8px"></p></div><button class="btn go" id="gemB">Conectar</button></div>
       <div class="glass pad stack" id="gemLink"><div><h2>Versión con Gemini en vivo</h2><p class="lead" style="margin-top:8px">Conversación hablada sin turnos y corrección de cada sonido con tu propia voz.</p></div><a class="btn go" href="https://juanpablosil2101.github.io/nyc-english-sprint/" target="_blank" rel="noopener" style="text-decoration:none">Abrir</a></div>
       <div class="glass pad"><h2 style="margin-bottom:16px">Reglas del sprint</h2><ul class="list">
         <li><div class="g"><b>Habla, no escribas</b><small>Usa el micrófono de la app o el del teclado. Si solo escribes, no entrenas la boca ni el oído.</small></div></li>
@@ -381,20 +381,21 @@ dialog::backdrop{background:rgba(16,10,22,.6)}
 <dialog id="meD" class="glass pad" aria-labelledby="meH"><form id="meForm" style="display:grid;gap:16px"><h2 id="meH">Hola, esta es tu app</h2><p class="lead">Tu avance es solo tuyo y se guarda en este dispositivo.</p><label class="f">Tu nombre<input type="text" id="meN" maxlength="40" autocomplete="given-name" required></label><label class="f">A qué te dedicas<select id="meJ" required></select></label><button class="btn go" type="submit">Continuar</button></form></dialog>
 <dialog id="key" class="glass pad" aria-labelledby="gH"><form id="keyForm" style="display:grid;gap:18px" autocomplete="off">
   <div class="row sp"><h2 id="gH">Activa la voz</h2><button type="button" class="ico" id="gX" aria-label="Cerrar" style="background:var(--in2)"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <p class="lead">Para conversar contigo, la app necesita una clave gratis de Google. Se hace una sola vez, en unos 2 minutos. No pagas nada ni necesitas suscripción.</p>
-  <ol class="list">
+  <p class="lead">Toca el enlace de activación que te envió JuanPa y la app queda lista. También puedes copiar ese mensaje y pegarlo aquí.</p>
+  <button class="btn" type="button" id="gPaste">Pegar</button>
+  <label class="f">Mensaje o enlace de activación<input type="password" id="gKey" autocomplete="off" spellcheck="false" required></label>
+  <button class="btn go" type="submit" id="gGo">Activar</button><small id="gMsg" role="status"></small>
+  <button class="btn" type="button" id="gLater">Ahora no, solo escuchar frases</button><button class="btn" type="button" id="gDel" hidden>Desactivar la voz en este dispositivo</button>
+  <details><summary>Prefiero usar mi propia cuenta de Google</summary><ol class="list">
    <li><b>1</b><span class="g">Toca <strong>Abrir Google</strong> y entra con tu Gmail personal.<a class="btn" style="margin-top:10px;text-decoration:none" href="https://aistudio.google.com/apikey?hl=es" target="_blank" rel="noopener">Abrir Google</a></span></li>
    <li><b>2</b><span class="g">Si te muestra las condiciones, léelas y acéptalas para seguir.</span></li>
    <li><b>3</b><span class="g">Verás una lista con una clave ya creada. Toca el icono de copiar, el de los dos cuadritos.
     <span class="kdemo" aria-hidden="true"><span><i>...AB12</i><em>Default Gemini Key</em></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="12" height="14" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg></span>
     <details><summary>No veo el icono</summary><p>Toca las letras azules de la clave y luego toca <strong>Copiar clave</strong>.</p></details>
     <details><summary>La lista está vacía</summary><p>Toca <strong>Crear clave de API</strong>, confirma y copia la clave que aparece.</p></details></span></li>
-   <li><b>4</b><span class="g">Vuelve a esta página y pega la clave aquí.<button class="btn" type="button" id="gPaste" style="margin-top:10px">Pegar clave</button></span></li></ol>
-  <label class="f">Tu clave<input type="password" id="gKey" autocomplete="off" spellcheck="false" required></label>
-  <button class="btn go" type="submit" id="gGo">Activar</button><small id="gMsg" role="status"></small>
-  <small>Google no te pedirá tarjeta. Si ves “Configurar la facturación”, no la toques. No le compartas tu clave a nadie. Google puede usar tu voz y tus textos para mejorar sus productos, así que no cuentes datos privados.</small>
-  <button class="btn" type="button" id="gLater">Ahora no, solo escuchar frases</button><button class="btn" type="button" id="gDel" hidden>Borrar la clave de este dispositivo</button>
+   <li><b>4</b><span class="g">Vuelve a esta página y pégala arriba.</span></li></ol></details>
 </form></dialog>
+<dialog id="wel" class="glass pad" aria-labelledby="welH"><div class="stack"><h2 id="welH"></h2><p class="lead">Tu app está lista. Ya puedes conversar y practicar tu pronunciación. Cuando te pida usar el micrófono, toca Permitir.</p><small>Google puede usar tu voz y tus textos para mejorar sus productos, así que no cuentes datos privados.</small><button class="btn go" id="welB">Empezar</button></div></dialog>
 <dialog id="move" class="glass pad" aria-labelledby="mvH"><div class="stack">
   <div class="row sp"><h2 id="mvH">Pasar mi progreso</h2><button class="ico" id="mvX" aria-label="Cerrar" style="background:var(--in2)"><svg class="i"><use href="#i-x"/></svg></button></div>
   <p class="lead">Copia aquí, pega en el otro dispositivo y carga. La clave de Gemini no se incluye.</p>
@@ -518,7 +519,7 @@ const RAW={
  11:[["Explicar síntomas","I've had a sore throat since yesterday."],["Preguntar la dosis","How often should I take this?"],["Perdiste algo","I lost my phone. Can you help me?"],["Urgente","I need help. It's an emergency."]]};
 /* ---------- perfil de ella: va antes de armar las tarjetas ---------- */
 const JOBS={nurse:["Enfermería","I'm a nurse in Colombia.","I'm a nurse back home. What about you?","a Colombian nurse"],health:["Salud, otra área","I work in health care in Colombia.","I work in health care back home. What about you?","a Colombian health care professional"],teacher:["Educación","I'm a teacher in Colombia.","I'm a teacher back home. What about you?","a Colombian teacher"],design:["Diseño o marketing","I work in marketing in Colombia.","I work in marketing back home. What about you?","a Colombian marketing professional"],office:["Administración o finanzas","I work in finance in Colombia.","I work in finance back home. What about you?","a Colombian finance professional"],sales:["Ventas o servicio al cliente","I work in sales in Colombia.","I work in sales back home. What about you?","a Colombian sales professional"],tech:["Tecnología","I work for a tech company in Colombia.","I work in tech back home. What about you?","a Colombian tech professional"],own:["Negocio propio","I run a small business in Colombia.","I run a small business back home. What about you?","a Colombian small business owner"],study:["Estudio","I'm a student in Colombia.","I'm a student back home. What about you?","a Colombian student"],other:["Otro","I have a full-time job in Colombia.","I have a full-time job back home. What about you?","a Colombian professional"]};
-let me_={};try{me_=JSON.parse(localStorage.getItem("isa_me"))||{}}catch(e){}
+let me_={n:"Isabel",j:"nurse"};try{me_=JSON.parse(localStorage.getItem("isa_me"))||me_}catch(e){}
 const JOB=JOBS[me_.j]||JOBS.other, JK=JOBS[me_.j]?me_.j:"other";
 {const f=id=>SCN.find(s=>s.id===id);
 f(13).who="the host couple opening the door of their apartment: she is an old friend of the learner, he is her husband and has not met the learner's boyfriend before";
@@ -603,7 +604,8 @@ async function connect(){
 
 /* ---------- motores: claude.ai (sample, tts, dictado) o Gemini (sitio propio) ---------- */
 const GEM=!window.claude?.use;
-let gkey=GEM?LS.get("isa_gkey",""):"";
+const actKey=()=>{const m=location.hash.match(/^#activar=(.+)$/);if(!m)return"";let k="";try{k=(decodeURIComponent(m[1]).match(/AIza[\w-]{30,}|AQ\.[\w.-]{20,}/)||[""])[0]}catch(e){}history.replaceState(null,"",location.pathname);if(k)LS.set("isa_gkey",k);return k};
+const act0=actKey();let gkey=act0||LS.get("isa_gkey","");
 const G="https://generativelanguage.googleapis.com/v1beta/";
 const M={/* gratis al día: Flash-Lite 500, Flash 20, voz en vivo sin tope */fast:["gemini-3.5-flash-lite","gemini-3.1-flash-lite"],blind:["gemini-3.5-flash-lite","gemini-3.1-flash-lite"],duel:["gemini-3.1-flash-lite"],best:["gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite"],live:["gemini-4-live","gemini-3.8-live"],tts:["gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts"]};
 const gErr=(st,m)=>({code:st===429?"rate_limited":st===400||st===401||st===403?"bad_key":"failed",status:st,message:m||""});
@@ -884,7 +886,7 @@ function drawChat(){$("#chat").innerHTML=rp.log.map(bubble).join("");$("#chat").
 function put(m){rp.log.push(m);drawChat();if(m.k==="deb")$("#chat").lastElementChild.scrollIntoView({block:"start"})}
 const transcript=()=>rp.turns.map(t=>(t.r==="ai"?"CHARACTER: ":"LEARNER: ")+t.x).join("\n");
 function lock(b){busy=b;["#rpSend","#rpHint","#rpEnd","#rpHint2","#rpEnd2"].forEach(i=>$(i).disabled=b)}
-const why=e=>e?.code==="not_granted"?"Permite que la app consulte a Claude para practicar aquí.":e?.code==="rate_limited"?"Límite gratuito del momento. Espera un minuto.":e?.code==="bad_key"?"Gemini rechazó la clave. Revísala en el botón de información.":"No llegó respuesta.";
+const why=e=>e?.code==="not_granted"?"Permite que la app consulte a Claude para practicar aquí.":e?.code==="rate_limited"?"Límite gratuito del momento. Espera un minuto.":e?.code==="bad_key"?"La voz se desactivó. Pídele a JuanPa un enlace nuevo o revisa el botón de información.":"No llegó respuesta.";
 async function aiTurn(hint){
   const me=rp; await canAsk; if(me!==rp)return;
   if(GEM)sample=gkey?gemSample:null; if(!sample){stat(GEM?"Activa la voz para conversar.":"El roleplay funciona al abrir la app en claude.ai. Mientras tanto, usa “Copiar para modo voz”.",GEM?()=>openKey():null);return}
@@ -1025,7 +1027,7 @@ async function attempt(withCue){
     else{const h=await dictate(t=>tell(t));if(!h){tell("No te escuché. Toca y habla otra vez.");return}r={...match(T,h),heard:h,score:null,issues:[]}}
     if(cur?.id!==id)return;res=r;const v=verdict(r);if(stage==="reply"&&first==null)first=v;
     tell(r.partial?"Gemini está al límite: esta vez la evaluación es parcial.":"");
-  }catch(e){tell(e?.code==="rate_limited"?"Llegaste al límite gratuito de este minuto. Espera un momento.":e?.code==="bad_key"?"Gemini rechazó la clave. Revísala en el botón de información.":e?.name?micErr(e):"No llegó respuesta de Gemini. Intenta otra vez.")}
+  }catch(e){tell(e?.code==="rate_limited"?"Llegaste al límite gratuito de este minuto. Espera un momento.":e?.code==="bad_key"?"La voz se desactivó. Pídele a JuanPa un enlace nuevo o revisa el botón de información.":e?.name?micErr(e):"No llegó respuesta de Gemini. Intenta otra vez.")}
   finally{busyD=false;const m=$("#deckMsg").textContent;renderDeck();if(m)tell(m)}
 }
 /* en claude.ai: dictado como prueba de inteligibilidad */
@@ -1067,12 +1069,12 @@ $("#meB2").onclick=openMe_;$("#meForm").onsubmit=e=>{e.preventDefault();LS.set("
 /* ---------- conexión con Gemini y traslado entre dispositivos ---------- */
 let keyThen=null;
 function openKey(then){keyThen=then||null;$("#gKey").value="";$("#gMsg").textContent=gkey?"Ya hay una clave guardada en este dispositivo.":"";$("#gDel").hidden=!gkey;if(!$("#key").open)$("#key").showModal()}
-function gemUI(){$("#gemCard").hidden=!GEM;$("#gemLink").hidden=GEM;$("#gemS").textContent=gkey?"Conectado. La clave está solo en este dispositivo.":"Sin conectar. Hace falta para conversar por voz y corregir tu pronunciación."; $("#gemB").textContent=gkey?"Cambiar clave":"Conectar"}
-const cleanKey=t=>(t.match(/AIza[\w-]{30,}|AQ\.[\w.-]{20,}/)||[t.replace(/\s+/g,"")])[0];$("#gLater").onclick=()=>$("#key").close();$("#gPaste").onclick=async()=>{const m=$("#gMsg");try{const t=await navigator.clipboard.readText();if(!t.trim())throw 0;$("#gKey").value=cleanKey(t);m.textContent="Clave pegada. Ahora toca Activar."}catch(e){$("#gKey").focus();m.textContent="Mantén el dedo en el recuadro y elige Pegar."}};$("#gemB").onclick=()=>openKey(); $("#gX").onclick=()=>$("#key").close();
+function gemUI(){$("#gemCard").hidden=!!gkey;$("#gemLink").hidden=GEM;$("#gemS").textContent=gkey?"Conectado. La clave está solo en este dispositivo.":"Sin conectar. Hace falta para conversar por voz y corregir tu pronunciación."; $("#gemB").textContent=gkey?"Cambiar clave":"Conectar"}
+const cleanKey=t=>(t.match(/AIza[\w-]{30,}|AQ\.[\w.-]{20,}/)||[t.replace(/\s+/g,"")])[0];$("#gLater").onclick=()=>$("#key").close();$("#gPaste").onclick=async()=>{const m=$("#gMsg");try{const t=await navigator.clipboard.readText();if(!t.trim())throw 0;$("#gKey").value=cleanKey(t);m.textContent="Pegado. Ahora toca Activar."}catch(e){$("#gKey").focus();m.textContent="Mantén el dedo en el recuadro y elige Pegar."}};$("#gemB").onclick=()=>openKey(); $("#gX").onclick=()=>$("#key").close();
 $("#gDel").onclick=()=>{gkey="";try{localStorage.removeItem("isa_gkey")}catch(e){}sample=null;gemUI();$("#key").close();voiceUI()};
 $("#keyForm").onsubmit=async e=>{e.preventDefault();const k=cleanKey($("#gKey").value),m=$("#gMsg");if(!k)return;m.textContent="Probando…";$("#gGo").disabled=true;
   try{const r=await fetch(G+"models/"+M.live[0],{headers:{"x-goog-api-key":k}});if(!r.ok&&r.status!==404)throw r.status;gkey=k;LS.set("isa_gkey",k);sample=gemSample;$("#gKey").value="";gemUI();voiceUI();$("#key").close();const t=keyThen;keyThen=null;t?.()}
-  catch(x){m.textContent=typeof x==="number"?x===429||x>=500?"Google está ocupado. Espera un minuto y toca Activar otra vez.":"Esa clave no funcionó. Vuelve al paso 3, cópiala con el icono y pégala de nuevo.":"No pude conectarme. Revisa tu internet."}$("#gGo").disabled=false};
+  catch(x){m.textContent=typeof x==="number"?x===429||x>=500?"Google está ocupado. Espera un minuto y toca Activar otra vez.":"No funcionó. Copia otra vez el mensaje completo que te envió JuanPa.":"No pude conectarme. Revisa tu internet."}$("#gGo").disabled=false};
 $("#mvB").onclick=()=>{$("#mvT").value="";$("#mvM").textContent="";$("#move").showModal()}; $("#mvX").onclick=()=>$("#move").close();
 $("#mvOut").onclick=async()=>{const t=JSON.stringify({v:1,who:ME.who,sessions,cardState,steps,modes,hosts});$("#mvT").value=t;try{await navigator.clipboard.writeText(t);$("#mvM").textContent="Copiado. Pégalo en el otro dispositivo y toca Cargar."}catch(e){$("#mvT").select();$("#mvM").textContent="Copia el texto del recuadro."}};
 $("#mvIn").onclick=()=>{try{const d=JSON.parse($("#mvT").value);if(d.v!==1||!Array.isArray(d.sessions))throw 0;if((d.who||"jp")!==ME.who){$("#mvM").textContent="Ese progreso es de otra persona. No lo mezclé con el tuyo.";return}const has=new Set(sessions.map(s=>s.ts));sessions=[...sessions,...d.sessions.filter(s=>!has.has(s.ts))].sort((a,b)=>a.ts-b.ts);for(const [k,v] of Object.entries(d.cardState||{}))if(!cardState[k]||v.box>cardState[k].box)cardState[k]=v;modes={...d.modes,...modes};if(!hosts.n&&d.hosts)hosts=d.hosts;LS.set("isa_sessions",sessions);LS.set("isa_cards",cardState);LS.set("isa_modes",modes);LS.set("isa_hosts",hosts);renderAll();$("#mvM").textContent="Progreso cargado."}catch(e){$("#mvM").textContent="Ese texto no es un progreso válido."}};
@@ -1101,7 +1103,8 @@ function place(){const im=$("#photo"),W=im.naturalWidth,H=im.naturalHeight; if(!
   const px=(w-W*s)/2+x*W*s, py=(h-H*s)/2+y*H*s; $("#pin").hidden=false; const pw=$("#pin").offsetWidth, flip=px+pw+16>w;
   Object.assign($("#pin").style,{left:flip?px-pw+16+"px":px+"px",top:py+"px",flexDirection:flip?"row-reverse":"row"}); const top=$(".dock").getBoundingClientRect().top+scrollY; if(tab==="hoy")hit=py+24>top; light()}
 addEventListener("scroll",light,{passive:true}); addEventListener("resize",place); $("#photo").onload=place;
-addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==tab)show(h)});
+const welcome=()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());$("#welH").textContent="Hola, "+(me_.n||"Isabel");$("#wel").showModal()};$("#welB").onclick=()=>$("#wel").close();
+addEventListener("hashchange",()=>{const a=actKey();if(a){gkey=a;sample=gemSample;gemUI();voiceUI();welcome();return}const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==tab)show(h)});
 
 function renderAll(){renderKit();renderHosts();renderHeader();renderToday();renderRoute();renderScn();renderDeck();renderMetrics()}
 let day=iso(today()); addEventListener("visibilitychange",()=>{if(!document.hidden&&iso(today())!==day){day=iso(today());if(!end)left=FULL();renderAll();drawT();place()}});
@@ -1114,7 +1117,7 @@ function start(d){
   if(d.left){left=d.left;if(d.run)runT();else{drawT();$("#tStart").textContent="Continuar"}}
   if(d.rp&&!d.rp.done){rp=d.rp;if(d.open){openRp(rp.s);if(rp.turns.at(-1)?.r==="me")aiTurn()}}
   if(d.logOpen)$("#log").showModal(); if(d.hostOpen)$("#hosts").showModal(); drawT();
-  connect(); voice(); gemUI(); if(!GEM)pack(); if(!me_.n)openMe_();else if(GEM&&!gkey)openKey();
+  connect(); voice(); gemUI(); if(!GEM)pack(); if(act0)welcome();else if(!gkey)openKey();
 }
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,f:Object.fromEntries(FIELDS.map(i=>[i,$("#"+i).value])),left:end?end-Date.now():left<FULL()?left:0,run:!!end,rp,open:$("#rp").open,logOpen:$("#log").open,hostOpen:$("#hosts").open}));

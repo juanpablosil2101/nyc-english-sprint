@@ -333,6 +333,7 @@ dialog::backdrop{background:rgba(16,10,22,.6)}
     </ul></div>
     <div class="stack">
       <div class="glass pad stack" id="gemCard" hidden><div><h2>Gemini en vivo</h2><p class="lead" id="gemS" style="margin-top:8px"></p></div><button class="btn go" id="gemB">Conectar</button></div>
+      <div class="glass pad stack" id="isaCard" hidden><div><h2>Activar la app de Isabel</h2><p class="lead" style="margin-top:8px">Copia un mensaje con su enlace, ya activado con tu clave. Envíaselo solo a ella: quien tenga el enlace puede usar tu clave.</p></div><button class="btn go" id="isaB">Copiar mensaje para Isabel</button><small id="isaM" role="status"></small></div>
       <div class="glass pad stack" id="gemLink"><div><h2>Versión con Gemini en vivo</h2><p class="lead" style="margin-top:8px">Conversación hablada sin turnos y corrección de cada sonido con tu propia voz.</p></div><a class="btn go" href="https://juanpablosil2101.github.io/nyc-english-sprint/" target="_blank" rel="noopener" style="text-decoration:none">Abrir</a></div>
       <div class="glass pad"><h2 style="margin-bottom:16px">Reglas del sprint</h2><ul class="list">
         <li><div class="g"><b>Habla, no escribas</b><small>Usa el micrófono de la app o el del teclado. Si solo escribes, no entrenas la boca ni el oído.</small></div></li>
@@ -1016,7 +1017,8 @@ $("#logForm").onsubmit=e=>{e.preventDefault(); const v=i=>Math.min(5,Math.max(1,
 /* ---------- conexión con Gemini y traslado entre dispositivos ---------- */
 let keyThen=null;
 function openKey(then){keyThen=then||null;$("#gKey").value="";$("#gMsg").textContent=gkey?"Ya hay una clave guardada en este dispositivo.":"";$("#gDel").hidden=!gkey;if(!$("#key").open)$("#key").showModal()}
-function gemUI(){$("#gemCard").hidden=!GEM;$("#gemLink").hidden=GEM;$("#gemS").textContent=gkey?"Conectado. La clave está solo en este dispositivo.":"Sin conectar. Hace falta para conversar por voz y corregir tu pronunciación."; $("#gemB").textContent=gkey?"Cambiar clave":"Conectar"}
+$("#isaB").onclick=async()=>{const t="Isabel, tu app de inglés ya está lista. Toca este enlace y empieza a practicar: "+new URL("isa/#activar="+encodeURIComponent(gkey),location.origin+location.pathname).href;try{await navigator.clipboard.writeText(t);$("#isaM").textContent="Copiado. Pégalo en el chat de Isabel."}catch(e){$("#isaM").textContent="No pude copiarlo. Toca el botón otra vez."}};
+function gemUI(){$("#isaCard").hidden=!gkey;$("#gemCard").hidden=!GEM;$("#gemLink").hidden=GEM;$("#gemS").textContent=gkey?"Conectado. La clave está solo en este dispositivo.":"Sin conectar. Hace falta para conversar por voz y corregir tu pronunciación."; $("#gemB").textContent=gkey?"Cambiar clave":"Conectar"}
 $("#gemB").onclick=()=>openKey(); $("#gX").onclick=()=>$("#key").close();
 $("#gDel").onclick=()=>{gkey="";try{localStorage.removeItem("nyc_gkey")}catch(e){}sample=null;gemUI();$("#key").close();voiceUI()};
 $("#keyForm").onsubmit=async e=>{e.preventDefault();const k=$("#gKey").value.trim(),m=$("#gMsg");if(!k)return;m.textContent="Probando…";$("#gGo").disabled=true;

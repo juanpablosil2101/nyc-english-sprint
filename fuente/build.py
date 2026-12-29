@@ -253,3 +253,35 @@ one('"Google no aceptó esa clave ("+x+"). Cópiala completa desde AI Studio."',
 one('$("#gemB").onclick=()=>openKey();','const cleanKey=t=>(t.match(/AIza[\\w-]{30,}|AQ\\.[\\w.-]{20,}/)||[t.replace(/\\s+/g,"")])[0];$("#gLater").onclick=()=>$("#key").close();$("#gPaste").onclick=async()=>{const m=$("#gMsg");try{const t=await navigator.clipboard.readText();if(!t.trim())throw 0;$("#gKey").value=cleanKey(t);m.textContent="Clave pegada. Ahora toca Activar."}catch(e){$("#gKey").focus();m.textContent="Mantén el dedo en el recuadro y elige Pegar."}};$("#gemB").onclick=()=>openKey();')
 h=h.replace('Conecta Gemini','Activa la voz')
 open('site/isa/index.html','w').write(h)
+# ---------- activación de Isabel con un enlace privado ----------
+i=h.index('<dialog id="key"');j=h.index('</dialog>',i)+9;old=h[i:j]
+ol=old[old.index('<ol class="list">'):old.index('</ol>')+5].replace('<button class="btn" type="button" id="gPaste" style="margin-top:10px">Pegar clave</button>','').replace('Vuelve a esta página y pega la clave aquí.','Vuelve a esta página y pégala arriba.')
+h=h[:i]+'''<dialog id="key" class="glass pad" aria-labelledby="gH"><form id="keyForm" style="display:grid;gap:18px" autocomplete="off">
+  <div class="row sp"><h2 id="gH">Activa la voz</h2><button type="button" class="ico" id="gX" aria-label="Cerrar" style="background:var(--in2)"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <p class="lead">Toca el enlace de activación que te envió JuanPa y la app queda lista. También puedes copiar ese mensaje y pegarlo aquí.</p>
+  <button class="btn" type="button" id="gPaste">Pegar</button>
+  <label class="f">Mensaje o enlace de activación<input type="password" id="gKey" autocomplete="off" spellcheck="false" required></label>
+  <button class="btn go" type="submit" id="gGo">Activar</button><small id="gMsg" role="status"></small>
+  <button class="btn" type="button" id="gLater">Ahora no, solo escuchar frases</button><button class="btn" type="button" id="gDel" hidden>Desactivar la voz en este dispositivo</button>
+  <details><summary>Prefiero usar mi propia cuenta de Google</summary>'''+ol+'''</details>
+</form></dialog>
+<dialog id="wel" class="glass pad" aria-labelledby="welH"><div class="stack"><h2 id="welH"></h2><p class="lead">Tu app está lista. Ya puedes conversar y practicar tu pronunciación. Cuando te pida usar el micrófono, toca Permitir.</p><small>Google puede usar tu voz y tus textos para mejorar sus productos, así que no cuentes datos privados.</small><button class="btn go" id="welB">Empezar</button></div></dialog>'''+h[j:]
+one('#key,#move,#meD{width','#key,#move,#meD,#wel{width')
+one('let gkey=GEM?LS.get("isa_gkey",""):"";','''const actKey=()=>{const m=location.hash.match(/^#activar=(.+)$/);if(!m)return"";let k="";try{k=(decodeURIComponent(m[1]).match(/AIza[\\w-]{30,}|AQ\\.[\\w.-]{20,}/)||[""])[0]}catch(e){}history.replaceState(null,"",location.pathname);if(k)LS.set("isa_gkey",k);return k};
+const act0=actKey();let gkey=act0||LS.get("isa_gkey","");''')
+one('addEventListener("hashchange",()=>{','const welcome=()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());$("#welH").textContent="Hola, "+(me_.n||"Isabel");$("#wel").showModal()};$("#welB").onclick=()=>$("#wel").close();\naddEventListener("hashchange",()=>{const a=actKey();if(a){gkey=a;sample=gemSample;gemUI();voiceUI();welcome();return}')
+one('if(!me_.n)openMe_();else if(GEM&&!gkey)openKey();','if(act0)welcome();else if(!gkey)openKey();')
+one('$("#gemCard").hidden=!GEM;','$("#gemCard").hidden=!!gkey;')
+one('<h2>Gemini en vivo</h2>','<h2>Voz y pronunciación</h2>')
+one('"Clave pegada. Ahora toca Activar."','"Pegado. Ahora toca Activar."')
+one('"Esa clave no funcionó. Vuelve al paso 3, cópiala con el icono y pégala de nuevo."','"No funcionó. Copia otra vez el mensaje completo que te envió JuanPa."')
+h=h.replace('Gemini rechazó la clave. Revísala en el botón','La voz se desactivó. Pídele a JuanPa un enlace nuevo o revisa el botón')
+open('site/isa/index.html','w').write(h)
+# botón en la app de JuanPa: arma el enlace en su navegador, con su clave guardada
+q=open('site/index.html').read()
+def o2(a,b):
+    global q
+    assert q.count(a)==1,(q.count(a),a);q=q.replace(a,b)
+o2('<div class="glass pad stack" id="gemLink">','<div class="glass pad stack" id="isaCard" hidden><div><h2>Activar la app de Isabel</h2><p class="lead" style="margin-top:8px">Copia un mensaje con su enlace, ya activado con tu clave. Envíaselo solo a ella: quien tenga el enlace puede usar tu clave.</p></div><button class="btn go" id="isaB">Copiar mensaje para Isabel</button><small id="isaM" role="status"></small></div>\n      <div class="glass pad stack" id="gemLink">')
+o2('function gemUI(){','$("#isaB").onclick=async()=>{const t="Isabel, tu app de inglés ya está lista. Toca este enlace y empieza a practicar: "+new URL("isa/#activar="+encodeURIComponent(gkey),location.origin+location.pathname).href;try{await navigator.clipboard.writeText(t);$("#isaM").textContent="Copiado. Pégalo en el chat de Isabel."}catch(e){$("#isaM").textContent="No pude copiarlo. Toca el botón otra vez."}};\nfunction gemUI(){$("#isaCard").hidden=!gkey;')
+open('site/index.html','w').write(q)
